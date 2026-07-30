@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Canteen — VIT Bhopal (Student Portal)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F4F0E6;
+            --card: #FCFAF4;
+            --card-2: #EFEBE0;
+            --ink: #1E2A1E;
+            --body-txt: #3E463B;
+            --muted: #8C877A;
+            --line: #E5DFD1;
+            --line-2: #D6CFBE;
+            --orange: #EFA63C;
+            --orange-dk: #B87A18;
+            --orange-txt: #2A1D06;
+            --blue: #5590BC;
+            --blue-dk: #2F6D99;
+            --green: #57A268;
+            --green-dk: #3B7F4B;
+            --red: #C6503F;
+            --red-dk: #9B3527;
+            --disp: 'Space Grotesk',system-ui,sans-serif;
+            --mono: 'Space Mono',ui-monospace,monospace;
+            --r: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: var(--disp);
+            background: var(--bg);
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased
+        }
+
+        button, input, select {
+            font-family: inherit;
+            font-size: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit
+        }
+
+            button:focus-visible, input:focus-visible {
+                outline: 2px solid var(--orange);
+                outline-offset: 2px
+            }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            letter-spacing: -.02em;
+            line-height: 1.18
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        /* Top Header Bar */
+        .top-nav {
+            background: var(--ink);
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .brand {
+            font-family: var(--disp);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--orange);
+        }
+
+        .active-tag {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: #AAB3A6;
+            background: #2C382B;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        /* Shell Container */
+        .shell {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px 20px 130px
+        }
+
+        .head {
+            margin-bottom: 24px
+        }
+
+            .head h1 {
+                font-size: 30px;
+                margin: 8px 0 6px
+            }
+
+            .head p {
+                color: var(--muted);
+                font-size: 14.5px
+            }
+
+        .backlink {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: inline-block;
+            margin-bottom: 8px;
+            transition: .15s
+        }
+
+            .backlink:hover {
+                color: var(--ink)
+            }
+
+        /* Stall Picker */
+        .stalls {
+            display: grid;
+            gap: 16px
+        }
+
+        .stall {
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 20px 22px;
+            text-align: left;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: .18s;
+            box-shadow: 0 1px 2px rgba(30,42,30,.04),0 6px 20px rgba(30,42,30,.05);
+        }
+
+            .stall:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 2px 4px rgba(30,42,30,.05),0 12px 28px rgba(30,42,30,.08)
+            }
+
+        .stall-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .stall h3 {
+            font-size: 22px;
+            margin: 4px 0 2px
+        }
+
+        .stall .tag {
+            color: var(--muted);
+            font-size: 13.5px
+        }
+
+        .stall-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 9px;
+            flex: none
+        }
+
+        .arrow {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+            flex: none
+        }
+
+        .a-orange {
+            background: var(--orange)
+        }
+
+        .a-blue {
+            background: var(--blue)
+        }
+
+        .a-green {
+            background: var(--green)
+        }
+
+        .wait {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            justify-content: flex-end
+        }
+
+            .wait b {
+                font-family: var(--mono);
+                font-size: 22px;
+                font-weight: 700;
+                letter-spacing: -.03em
+            }
+
+            .wait span {
+                font-family: var(--mono);
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: .06em
+            }
+
+        .statusline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .05em
+        }
+
+        .sd {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor
+        }
+
+        .s-free {
+            color: var(--green-dk)
+        }
+
+        .s-mod {
+            color: var(--orange-dk)
+        }
+
+        .s-busy {
+            color: var(--red-dk)
+        }
+
+        .stall.off {
+            opacity: .45;
+            pointer-events: none
+        }
+
+        .shortest {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--green-dk);
+            background: #E4F0E5;
+            padding: 3px 8px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        /* Menu Section */
+        .field-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .field {
+            margin-bottom: 10px
+        }
+
+            .field label {
+                display: block;
+                font-family: var(--mono);
+                font-size: 10.5px;
+                letter-spacing: .16em;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin-bottom: 6px
+            }
+
+            .field input {
+                width: 100%;
+                padding: 11px 13px;
+                border: 1px solid var(--line-2);
+                border-radius: 12px;
+                background: var(--card);
+                color: var(--ink);
+                font-size: 14px
+            }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .chips {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            flex: 1;
+            padding-bottom: 2px
+        }
+
+            .chips button {
+                white-space: nowrap;
+                padding: 6px 13px;
+                border-radius: 20px;
+                font-size: 13px;
+                font-weight: 500;
+                background: var(--card);
+                color: var(--muted);
+                transition: .15s;
+                border: 1px solid var(--line)
+            }
+
+                .chips button.on {
+                    background: var(--ink);
+                    color: var(--bg);
+                    border-color: var(--ink)
+                }
+
+        .vegtog {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--card);
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            flex: none
+        }
+
+            .vegtog.on {
+                border-color: var(--green-dk);
+                background: #E4F0E5;
+                color: var(--green-dk)
+            }
+
+        .tr {
+            position: relative;
+            width: 30px;
+            height: 16px;
+            background: var(--line-2);
+            border-radius: 8px;
+            transition: .2s;
+            flex: none
+        }
+
+            .tr input {
+                position: absolute;
+                opacity: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                cursor: pointer
+            }
+
+        .tk {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            transition: .2s;
+            pointer-events: none
+        }
+
+        .tr:has(input:checked) {
+            background: var(--green)
+        }
+
+            .tr:has(input:checked) .tk {
+                transform: translateX(14px)
+            }
+
+        .menucard {
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 4px 18px;
+            box-shadow: 0 1px 2px rgba(30,42,30,.04),0 6px 20px rgba(30,42,30,.045)
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+            .row:last-child {
+                border-bottom: none
+            }
+
+        .row-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .row-name {
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .row-meta {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .quick {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            background: #E4F0E5;
+            color: var(--green-dk);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        .row.out {
+            opacity: .42
+        }
+
+        .outl {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--red-dk);
+            letter-spacing: .08em;
+            text-transform: uppercase
+        }
+
+        .vmark {
+            width: 14px;
+            height: 14px;
+            border: 1.5px solid;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none
+        }
+
+            .vmark::after {
+                content: '';
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor
+            }
+
+        .v-veg {
+            color: var(--green-dk)
+        }
+
+        .v-egg {
+            color: var(--orange-dk)
+        }
+
+        .v-non {
+            color: var(--red-dk)
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--card-2);
+            border-radius: 20px;
+            padding: 3px;
+            flex: none
+        }
+
+            .stepper button {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: var(--card);
+                font-size: 16px;
+                font-weight: 700;
+                color: var(--ink);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: .12s;
+                box-shadow: 0 1px 2px rgba(30,42,30,.07)
+            }
+
+                .stepper button:hover {
+                    background: #fff;
+                    transform: scale(1.05)
+                }
+
+                .stepper button:disabled {
+                    opacity: .3;
+                    cursor: not-allowed;
+                    transform: none
+                }
+
+            .stepper .n {
+                width: 24px;
+                text-align: center;
+                font-family: var(--mono);
+                font-size: 13.5px;
+                font-weight: 700
+            }
+
+        .nores {
+            padding: 30px 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        /* Sticky Bottom Checkout Bar */
+        .bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 150;
+            background: var(--ink);
+            color: #E4E8E1;
+            padding: 14px 20px;
+            box-shadow: 0 -6px 24px rgba(30,42,30,.16);
+        }
+
+        .bar-in {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .bar .l1 {
+            font-weight: 700;
+            font-size: 15px
+        }
+
+        .bar .l2 {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: #9AA396;
+            margin-top: 2px;
+            letter-spacing: .02em
+        }
+
+        .bar button {
+            background: var(--orange);
+            color: var(--orange-txt);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14.5px;
+            transition: .15s;
+            flex: none
+        }
+
+            .bar button:hover {
+                background: #FFBB55
+            }
+
+        /* Token Screen */
+        .tokenwrap {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0 0
+        }
+
+        .token {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 28px 30px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(30,42,30,.05),0 14px 34px rgba(30,42,30,.08)
+        }
+
+            .token .num {
+                font-size: 68px;
+                font-weight: 700;
+                letter-spacing: -.05em;
+                line-height: 1;
+                margin: 12px 0 4px
+            }
+
+            .token .who {
+                font-family: var(--mono);
+                font-size: 13.5px;
+                color: var(--body-txt)
+            }
+
+        .dash {
+            border: none;
+            border-top: 2px dashed var(--line-2);
+            margin: 20px 0 18px
+        }
+
+        .statedot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin: 0 auto 12px
+        }
+
+        .token h2 {
+            font-size: 21px;
+            margin-bottom: 4px
+        }
+
+        .token .note {
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 4px
+        }
+
+        .count {
+            font-family: var(--mono);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+            margin: 8px 0 2px
+        }
+
+        .breakdown {
+            background: var(--card-2);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin: 18px 0 4px;
+            text-align: left
+        }
+
+        .bl {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--body-txt);
+            padding: 2px 0
+        }
+
+        .bt {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding-top: 7px;
+            margin-top: 5px;
+            border-top: 1px solid var(--line-2)
+        }
+
+        .olist {
+            text-align: left;
+            margin-top: 20px
+        }
+
+        .oline {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 14px;
+            padding: 4px 0
+        }
+
+            .oline .q {
+                font-family: var(--mono);
+                color: var(--muted);
+                margin-right: 8px;
+                font-size: 12.5px
+            }
+
+        .ototal {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 14.5px;
+            padding-top: 10px;
+            margin-top: 8px;
+            border-top: 1px solid var(--line)
+        }
+
+        .paynote {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 12px;
+            text-align: center;
+            letter-spacing: .04em
+        }
+
+        @media(max-width:600px) {
+            .head h1 {
+                font-size: 25px
+            }
+
+            .token .num {
+                font-size: 56px
+            }
+
+            .field-group {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <div class="brand">🍔 VIT Canteen</div>
+        <div class="active-tag">Student App</div>
+    </div>
+
+    <div id="root"></div>
+
+    <script>
+        const CANTEENS = [
+            { id: 'mayuri', name: 'Mayuri', color: 'orange', cooks: 2, tag: 'Chaat, paneer & everyday favourites' },
+            { id: 'bistro', name: 'Bistro', color: 'blue', cooks: 2, tag: 'Cafe-style pasta, shakes & Chinese' },
+            { id: 'dakshin', name: 'AB Dakshin', color: 'green', cooks: 2, tag: 'Pizza, tandoor & South Indian' },
+        ];
+
+        const ITEMS = [
+            // MAYURI
+            { id: 'm1', c: 'mayuri', name: 'Chole Bhature', price: 120, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
+            { id: 'm2', c: 'mayuri', name: 'French Fries', price: 90, prep: 5, stock: false, cat: 'Snacks', diet: 'veg' },
+            { id: 'm3', c: 'mayuri', name: 'Momos', price: 110, prep: 10, stock: true, cat: 'Snacks', diet: 'veg' },
+            { id: 'm4', c: 'mayuri', name: 'Veg Sandwich', price: 130, prep: 8, stock: true, cat: 'Snacks', diet: 'veg' },
+            { id: 'm5', c: 'mayuri', name: 'Paneer Kulcha', price: 110, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
+            { id: 'm6', c: 'mayuri', name: 'Wrap', price: 100, prep: 5, stock: true, cat: 'Snacks', diet: 'veg' },
+            { id: 'm7', c: 'mayuri', name: 'Soya Chaap', price: 150, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
+            { id: 'm8', c: 'mayuri', name: 'Paneer Tikka', price: 200, prep: 15, stock: true, cat: 'Main course', diet: 'veg' },
+            { id: 'm9', c: 'mayuri', name: 'Pastry', price: 70, prep: 2, stock: false, cat: 'Desserts', diet: 'egg' },
+            { id: 'm10', c: 'mayuri', name: 'Softy', price: 90, prep: 2, stock: true, cat: 'Desserts', diet: 'veg' },
+            { id: 'm11', c: 'mayuri', name: 'Paneer Butter Masala', price: 160, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
+            { id: 'm12', c: 'mayuri', name: 'Aaloo Chaat', price: 50, prep: 3, stock: true, cat: 'Chaat', diet: 'veg' },
+            { id: 'm13', c: 'mayuri', name: 'Papdi Chaat', price: 60, prep: 5, stock: true, cat: 'Chaat', diet: 'veg' },
+            { id: 'm14', c: 'mayuri', name: 'Tandoori Roti', price: 15, prep: 2, stock: true, cat: 'Breads', diet: 'veg' },
+            // BISTRO
+            { id: 'b1', c: 'bistro', name: 'Noodles', price: 120, prep: 7, stock: true, cat: 'Chinese', diet: 'veg' },
+            { id: 'b2', c: 'bistro', name: 'Spring Roll', price: 150, prep: 8, stock: true, cat: 'Chinese', diet: 'veg' },
+            { id: 'b3', c: 'bistro', name: 'Omelette', price: 60, prep: 10, stock: true, cat: 'Breakfast', diet: 'egg' },
+            { id: 'b4', c: 'bistro', name: 'Lasagna', price: 150, prep: 15, stock: true, cat: 'Continental', diet: 'veg' },
+            { id: 'b5', c: 'bistro', name: 'Oreo Shake', price: 120, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
+            { id: 'b6', c: 'bistro', name: 'Truffle Cake', price: 140, prep: 2, stock: false, cat: 'Desserts', diet: 'egg' },
+            { id: 'b7', c: 'bistro', name: 'Burger', price: 90, prep: 5, stock: true, cat: 'Fast food', diet: 'veg' },
+            { id: 'b8', c: 'bistro', name: 'Pasta', price: 150, prep: 10, stock: true, cat: 'Continental', diet: 'veg' },
+            { id: 'b9', c: 'bistro', name: 'Soup', price: 60, prep: 5, stock: false, cat: 'Continental', diet: 'veg' },
+            { id: 'b10', c: 'bistro', name: 'Brownie', price: 90, prep: 5, stock: true, cat: 'Desserts', diet: 'egg' },
+            { id: 'b11', c: 'bistro', name: 'Chilli Chicken', price: 180, prep: 15, stock: true, cat: 'Chinese', diet: 'non' },
+            { id: 'b12', c: 'bistro', name: 'Chicken Tikka', price: 200, prep: 15, stock: true, cat: 'Tandoor', diet: 'non' },
+            { id: 'b13', c: 'bistro', name: 'Cold Coffee', price: 120, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
+            { id: 'b14', c: 'bistro', name: 'Mocktail', price: 100, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
+            // AB DAKSHIN
+            { id: 'd1', c: 'dakshin', name: 'Margherita Pizza', price: 150, prep: 15, stock: true, cat: 'Fast food', diet: 'veg' },
+            { id: 'd2', c: 'dakshin', name: 'Samosa', price: 20, prep: 2, stock: true, cat: 'Snacks', diet: 'veg' },
+            { id: 'd3', c: 'dakshin', name: 'Tandoori Chicken', price: 260, prep: 20, stock: false, cat: 'Tandoor', diet: 'non' },
+            { id: 'd4', c: 'dakshin', name: 'Chicken Fried Rice', price: 130, prep: 10, stock: true, cat: 'Rice & noodles', diet: 'non' },
+            { id: 'd5', c: 'dakshin', name: 'Garlic Naan', price: 30, prep: 3, stock: true, cat: 'Breads', diet: 'veg' },
+            { id: 'd6', c: 'dakshin', name: 'Dragon Chicken', price: 180, prep: 8, stock: true, cat: 'Tandoor', diet: 'non' },
+            { id: 'd7', c: 'dakshin', name: 'Chicken 65', price: 190, prep: 10, stock: false, cat: 'Tandoor', diet: 'non' },
+            { id: 'd8', c: 'dakshin', name: 'Masala Dosa', price: 110, prep: 7, stock: true, cat: 'South Indian', diet: 'veg' },
+            { id: 'd9', c: 'dakshin', name: 'Uttapam', price: 60, prep: 8, stock: false, cat: 'South Indian', diet: 'veg' },
+            { id: 'd10', c: 'dakshin', name: 'Coffee', price: 25, prep: 5, stock: true, cat: 'Beverages', diet: 'veg' },
+            { id: 'd11', c: 'dakshin', name: 'Hot Dog', price: 60, prep: 2, stock: true, cat: 'Fast food', diet: 'non' },
+            { id: 'd12', c: 'dakshin', name: 'Wrap', price: 100, prep: 2, stock: false, cat: 'Fast food', diet: 'veg' },
+            { id: 'd13', c: 'dakshin', name: 'Donut', price: 60, prep: 5, stock: true, cat: 'Desserts', diet: 'egg' },
+            { id: 'd14', c: 'dakshin', name: 'Juice', price: 100, prep: 5, stock: false, cat: 'Beverages', diet: 'veg' },
+        ];
+
+        const QUICK = 3;
+
+        let S = {
+            stall: null, cat: 'All', vegOnly: false, searchQuery: '',
+            cart: {}, name: '', currentOrder: null
+        };
+
+        const item = id => ITEMS.find(i => i.id === id);
+        const canteen = id => CANTEENS.find(c => c.id === id);
+        const now = () => Date.now();
+        const money = n => '₹' + n;
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const dietLabel = { veg: 'Veg', egg: 'Contains egg', non: 'Non-veg' };
+        const vmark = d => `<span class="vmark v-${d}" title="${dietLabel[d]}" aria-label="${dietLabel[d]}"></span>`;
+
+        const cartLines = () => Object.entries(S.cart).filter(([, q]) => q > 0).map(([id, q]) => ({ id, q }));
+        const cartTotal = () => cartLines().reduce((s, l) => s + item(l.id).price * l.q, 0);
+        const cartCount = () => cartLines().reduce((s, l) => s + l.q, 0);
+        const linesPrep = lines => Math.max(0, ...lines.map(l => item(l.id).prep));
+        function mmss(m) { const t = Math.max(0, Math.round(m * 60)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+
+        function placeOrder() {
+            const lines = cartLines(); if (!lines.length) return;
+            const cid = S.stall;
+            const tokenNum = Math.floor(100 + Math.random() * 800);
+            const prepMinutes = linesPrep(lines) + 5; // queue estimate
+
+            S.currentOrder = {
+                token: '#' + tokenNum, canteen: cid, lines, total: cartTotal(),
+                who: S.name.trim() || 'Student', state: 'ACCEPTED',
+                placedAt: now(), acceptedAt: now(), etaMinutes: prepMinutes
+            };
+            S.cart = {};
+            render();
+        }
+
+        function viewStudent() {
+            if (S.currentOrder) return `<div class="shell">${tokenScreen(S.currentOrder)}</div>`;
+            if (!S.stall) return `<div class="shell">${picker()}</div>`;
+            return `<div class="shell">${menu()}</div>${bar()}`;
+        }
+
+        function picker() {
+            return `
+      <div class="head">
+        <div class="eyebrow">Select Stall</div>
+        <h1>Where are you ordering from?</h1>
+        <p>Check live queue status and order ahead to save time.</p>
+      </div>
+      <div class="stalls">
+        ${CANTEENS.map((c, n) => `
+          <button class="stall" data-stall="${c.id}">
+            <div class="stall-body">
+              <div class="eyebrow">Stall 0${n + 1}</div>
+              <h3>${c.name}</h3>
+              <div class="tag">${c.tag}</div>
+              <div class="statusline s-free"><span class="sd"></span>Taking Orders</div>
+            </div>
+            <div class="stall-right">
+              <div class="wait"><b>${5 + n * 3}</b><span>MIN</span></div>
+              <span class="arrow a-${c.color}">→</span>
+            </div>
+          </button>
+        `).join('')}
+      </div>`;
+        }
+
+        function menu() {
+            const c = canteen(S.stall);
+            const all = ITEMS.filter(i => i.c === c.id);
+            const cats = ['All', ...new Set(all.map(i => i.cat))];
+            let list = S.cat === 'All' ? all : all.filter(i => i.cat === S.cat);
+            if (S.vegOnly) list = list.filter(i => i.diet === 'veg');
+            if (S.searchQuery.trim()) {
+                const q = S.searchQuery.toLowerCase().trim();
+                list = list.filter(i => i.name.toLowerCase().includes(q));
+            }
+
+            return `
+      <div class="head">
+        <button class="backlink" id="backBtn">← Choose another stall</button>
+        <h1>Ordering from ${c.name}</h1>
+        <p>Select items and enter your details to proceed</p>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label for="nameIn">Student Name / Reg No</label>
+          <input id="nameIn" placeholder="e.g. Aman · 22BCE1002" value="${esc(S.name)}">
+        </div>
+        <div class="field">
+          <label for="searchIn">Search Menu</label>
+          <input id="searchIn" placeholder="Search dish..." value="${esc(S.searchQuery)}">
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="chips">${cats.map(k => `<button data-cat="${esc(k)}" class="${S.cat === k ? 'on' : ''}">${esc(k)}</button>`).join('')}</div>
+        <label class="vegtog ${S.vegOnly ? 'on' : ''}">
+          <span class="tr"><input type="checkbox" id="vegTog" ${S.vegOnly ? 'checked' : ''}><span class="tk"></span></span>Veg Only
+        </label>
+      </div>
+
+      <div class="menucard">
+        ${list.length ? list.map(i => {
+                const out = !i.stock, q = S.cart[i.id] || 0;
+                return `<div class="row ${out ? 'out' : ''}">
+            ${vmark(i.diet)}
+            <div class="row-body">
+              <div class="row-name">${esc(i.name)}${i.prep <= QUICK && !out ? '<span class="quick">Quick</span>' : ''}</div>
+              <div class="row-meta">${out ? '<span class="outl">Out of stock</span>' : money(i.price) + ' · ~' + i.prep + ' min'}</div>
+            </div>
+            ${out ? '' : `<div class="stepper">
+              <button data-dec="${i.id}" ${q ? '' : 'disabled'}>−</button>
+              <span class="n">${q}</span>
+              <button data-inc="${i.id}">+</button></div>`}
+          </div>`;
+            }).join('') : '<div class="nores">No dishes matching your filter.</div>'}
+      </div>`;
+        }
+
+        function bar() {
+            const n = cartCount(); if (!n) return '';
+            const lines = cartLines(), cid = S.stall;
+            return `<div class="bar"><div class="bar-in">
+        <div style="flex:1">
+          <div class="l1">${n} item${n > 1 ? 's' : ''} · ${money(cartTotal())}</div>
+          <div class="l2">Estimated prep: ~${linesPrep(lines) + 5} mins</div>
+        </div>
+        <button id="placeBtn">Place Order</button>
+      </div></div>`;
+        }
+
+        function tokenScreen(o) {
+            const c = canteen(o.canteen);
+            const elapsedMinutes = (now() - o.acceptedAt) / 60000;
+            const remMinutes = Math.max(0, o.etaMinutes - elapsedMinutes);
+
+            return `<div class="tokenwrap"><div class="token">
+        <div class="eyebrow">${esc(c.name)}</div>
+        <div class="num">${o.token}</div>
+        <div class="who">${esc(o.who)}</div>
+        <hr class="dash">
+        <div class="statedot" style="background:${remMinutes === 0 ? 'var(--green)' : 'var(--blue)'}"></div>
+        <h2>${remMinutes === 0 ? 'Order Ready for Pickup!' : 'Cooking in Kitchen'}</h2>
+        <div class="note">${remMinutes === 0 ? `Show token ${o.token} at counter.` : 'Your order is currently being prepared.'}</div>
+
+        ${remMinutes > 0 ? `<div class="count">${mmss(remMinutes)}</div><div class="note">Estimated prep time</div>` : ''}
+
+        <div class="olist">
+          ${o.lines.map(l => `<div class="oline"><span><span class="q">${l.q}×</span>${esc(item(l.id).name)}</span><span>${money(item(l.id).price * l.q)}</span></div>`).join('')}
+          <div class="ototal"><span>Total Paid</span><span>${money(o.total)}</span></div>
+        </div>
+        <div class="paynote">Pay cash / UPI at counter during pickup</div>
+      </div></div>
+      <div style="text-align:center;margin-top:22px">
+        <button class="backlink" id="newOrderBtn">← Place Another Order</button>
+      </div>`;
+        }
+
+        const root = document.getElementById('root');
+        function render() {
+            const f = document.activeElement?.id, sel = document.activeElement?.selectionStart;
+            root.innerHTML = viewStudent();
+            if (f) { const el = document.getElementById(f); if (el && el.tagName === 'INPUT') { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) { } } }
+        }
+
+        document.addEventListener('click', e => {
+            const t = e.target.closest('[data-stall],[data-cat],[data-inc],[data-dec],#backBtn,#placeBtn,#newOrderBtn');
+            if (!t) return; const d = t.dataset;
+            if (d.stall) { S.stall = d.stall; S.cat = 'All'; S.searchQuery = ''; render(); return; }
+            if (d.cat !== undefined && t.matches('.chips button')) { S.cat = d.cat; render(); return; }
+            if (d.inc) { S.cart[d.inc] = (S.cart[d.inc] || 0) + 1; render(); return; }
+            if (d.dec) { S.cart[d.dec] = Math.max(0, (S.cart[d.dec] || 0) - 1); render(); return; }
+            if (t.id === 'backBtn') { S.stall = null; S.cart = {}; render(); return; }
+            if (t.id === 'placeBtn') { placeOrder(); return; }
+            if (t.id === 'newOrderBtn') { S.currentOrder = null; S.stall = null; S.cart = {}; render(); return; }
+        });
+
+        document.addEventListener('input', e => {
+            if (e.target.id === 'nameIn') S.name = e.target.value;
+            if (e.target.id === 'searchIn') { S.searchQuery = e.target.value; render(); }
+        });
+
+        document.addEventListener('change', e => {
+            if (e.target.id === 'vegTog') { S.vegOnly = e.target.checked; render(); }
+        });
+
+        setInterval(() => { if (S.currentOrder) render(); }, 1000);
+
+        render();
+    </script>
+</body>
+</html>
