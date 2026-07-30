@@ -1,1008 +1,942 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="home">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campus Canteen — VIT Bhopal (Student Portal)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #F4F0E6;
-            --card: #FCFAF4;
-            --card-2: #EFEBE0;
-            --ink: #1E2A1E;
-            --body-txt: #3E463B;
-            --muted: #8C877A;
-            --line: #E5DFD1;
-            --line-2: #D6CFBE;
-            --orange: #EFA63C;
-            --orange-dk: #B87A18;
-            --orange-txt: #2A1D06;
-            --blue: #5590BC;
-            --blue-dk: #2F6D99;
-            --green: #57A268;
-            --green-dk: #3B7F4B;
-            --red: #C6503F;
-            --red-dk: #9B3527;
-            --disp: 'Space Grotesk',system-ui,sans-serif;
-            --mono: 'Space Mono',ui-monospace,monospace;
-            --r: 16px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0
-        }
-
-        body {
-            font-family: var(--disp);
-            background: var(--bg);
-            color: var(--ink);
-            font-size: 15px;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased
-        }
-
-        button, input, select {
-            font-family: inherit;
-            font-size: inherit
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            background: none;
-            color: inherit
-        }
-
-            button:focus-visible, input:focus-visible {
-                outline: 2px solid var(--orange);
-                outline-offset: 2px
-            }
-
-        h1, h2, h3 {
-            font-weight: 700;
-            letter-spacing: -.02em;
-            line-height: 1.18
-        }
-
-        .eyebrow {
-            font-family: var(--mono);
-            font-size: 11px;
-            letter-spacing: .16em;
-            text-transform: uppercase;
-            color: var(--muted)
-        }
-
-        /* Top Header Bar */
-        .top-nav {
-            background: var(--ink);
-            color: #fff;
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 200;
-        }
-
-        .brand {
-            font-family: var(--disp);
-            font-weight: 700;
-            font-size: 16px;
-            color: var(--orange);
-        }
-
-        .active-tag {
-            font-family: var(--mono);
-            font-size: 11px;
-            color: #AAB3A6;
-            background: #2C382B;
-            padding: 4px 10px;
-            border-radius: 6px;
-        }
-
-        /* Shell Container */
-        .shell {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 24px 20px 130px
-        }
-
-        .head {
-            margin-bottom: 24px
-        }
-
-            .head h1 {
-                font-size: 30px;
-                margin: 8px 0 6px
-            }
-
-            .head p {
-                color: var(--muted);
-                font-size: 14.5px
-            }
-
-        .backlink {
-            font-family: var(--mono);
-            font-size: 11px;
-            letter-spacing: .14em;
-            text-transform: uppercase;
-            color: var(--muted);
-            display: inline-block;
-            margin-bottom: 8px;
-            transition: .15s
-        }
-
-            .backlink:hover {
-                color: var(--ink)
-            }
-
-        /* Stall Picker */
-        .stalls {
-            display: grid;
-            gap: 16px
-        }
-
-        .stall {
-            background: var(--card);
-            border-radius: var(--r);
-            padding: 20px 22px;
-            text-align: left;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            transition: .18s;
-            box-shadow: 0 1px 2px rgba(30,42,30,.04),0 6px 20px rgba(30,42,30,.05);
-        }
-
-            .stall:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 2px 4px rgba(30,42,30,.05),0 12px 28px rgba(30,42,30,.08)
-            }
-
-        .stall-body {
-            flex: 1;
-            min-width: 0
-        }
-
-        .stall h3 {
-            font-size: 22px;
-            margin: 4px 0 2px
-        }
-
-        .stall .tag {
-            color: var(--muted);
-            font-size: 13.5px
-        }
-
-        .stall-right {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 9px;
-            flex: none
-        }
-
-        .arrow {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            color: #fff;
-            flex: none
-        }
-
-        .a-orange {
-            background: var(--orange)
-        }
-
-        .a-blue {
-            background: var(--blue)
-        }
-
-        .a-green {
-            background: var(--green)
-        }
-
-        .wait {
-            display: flex;
-            align-items: baseline;
-            gap: 4px;
-            justify-content: flex-end
-        }
-
-            .wait b {
-                font-family: var(--mono);
-                font-size: 22px;
-                font-weight: 700;
-                letter-spacing: -.03em
-            }
-
-            .wait span {
-                font-family: var(--mono);
-                font-size: 10px;
-                color: var(--muted);
-                letter-spacing: .06em
-            }
-
-        .statusline {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 10px;
-            font-family: var(--mono);
-            font-size: 11px;
-            letter-spacing: .05em
-        }
-
-        .sd {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor
-        }
-
-        .s-free {
-            color: var(--green-dk)
-        }
-
-        .s-mod {
-            color: var(--orange-dk)
-        }
-
-        .s-busy {
-            color: var(--red-dk)
-        }
-
-        .stall.off {
-            opacity: .45;
-            pointer-events: none
-        }
-
-        .shortest {
-            font-family: var(--mono);
-            font-size: 10px;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: var(--green-dk);
-            background: #E4F0E5;
-            padding: 3px 8px;
-            border-radius: 5px;
-            display: inline-block;
-            margin-top: 8px;
-        }
-
-        /* Menu Section */
-        .field-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px
-        }
-
-        .field {
-            margin-bottom: 10px
-        }
-
-            .field label {
-                display: block;
-                font-family: var(--mono);
-                font-size: 10.5px;
-                letter-spacing: .16em;
-                text-transform: uppercase;
-                color: var(--muted);
-                margin-bottom: 6px
-            }
-
-            .field input {
-                width: 100%;
-                padding: 11px 13px;
-                border: 1px solid var(--line-2);
-                border-radius: 12px;
-                background: var(--card);
-                color: var(--ink);
-                font-size: 14px
-            }
-
-        .filters {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 14px;
-            flex-wrap: wrap
-        }
-
-        .chips {
-            display: flex;
-            gap: 7px;
-            overflow-x: auto;
-            flex: 1;
-            padding-bottom: 2px
-        }
-
-            .chips button {
-                white-space: nowrap;
-                padding: 6px 13px;
-                border-radius: 20px;
-                font-size: 13px;
-                font-weight: 500;
-                background: var(--card);
-                color: var(--muted);
-                transition: .15s;
-                border: 1px solid var(--line)
-            }
-
-                .chips button.on {
-                    background: var(--ink);
-                    color: var(--bg);
-                    border-color: var(--ink)
-                }
-
-        .vegtog {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            padding: 6px 12px;
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            background: var(--card);
-            white-space: nowrap;
-            cursor: pointer;
-            user-select: none;
-            flex: none
-        }
-
-            .vegtog.on {
-                border-color: var(--green-dk);
-                background: #E4F0E5;
-                color: var(--green-dk)
-            }
-
-        .tr {
-            position: relative;
-            width: 30px;
-            height: 16px;
-            background: var(--line-2);
-            border-radius: 8px;
-            transition: .2s;
-            flex: none
-        }
-
-            .tr input {
-                position: absolute;
-                opacity: 0;
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                cursor: pointer
-            }
-
-        .tk {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 12px;
-            height: 12px;
-            background: #fff;
-            border-radius: 50%;
-            transition: .2s;
-            pointer-events: none
-        }
-
-        .tr:has(input:checked) {
-            background: var(--green)
-        }
-
-            .tr:has(input:checked) .tk {
-                transform: translateX(14px)
-            }
-
-        .menucard {
-            background: var(--card);
-            border-radius: var(--r);
-            padding: 4px 18px;
-            box-shadow: 0 1px 2px rgba(30,42,30,.04),0 6px 20px rgba(30,42,30,.045)
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 15px 0;
-            border-bottom: 1px solid var(--line)
-        }
-
-            .row:last-child {
-                border-bottom: none
-            }
-
-        .row-body {
-            flex: 1;
-            min-width: 0
-        }
-
-        .row-name {
-            font-weight: 700;
-            font-size: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap
-        }
-
-        .row-meta {
-            font-family: var(--mono);
-            font-size: 11.5px;
-            color: var(--muted);
-            margin-top: 3px
-        }
-
-        .quick {
-            font-family: var(--mono);
-            font-size: 9px;
-            letter-spacing: .1em;
-            text-transform: uppercase;
-            background: #E4F0E5;
-            color: var(--green-dk);
-            padding: 2px 5px;
-            border-radius: 4px;
-            font-weight: 700
-        }
-
-        .row.out {
-            opacity: .42
-        }
-
-        .outl {
-            font-family: var(--mono);
-            font-size: 10.5px;
-            color: var(--red-dk);
-            letter-spacing: .08em;
-            text-transform: uppercase
-        }
-
-        .vmark {
-            width: 14px;
-            height: 14px;
-            border: 1.5px solid;
-            border-radius: 3px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: none
-        }
-
-            .vmark::after {
-                content: '';
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: currentColor
-            }
-
-        .v-veg {
-            color: var(--green-dk)
-        }
-
-        .v-egg {
-            color: var(--orange-dk)
-        }
-
-        .v-non {
-            color: var(--red-dk)
-        }
-
-        .stepper {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-            background: var(--card-2);
-            border-radius: 20px;
-            padding: 3px;
-            flex: none
-        }
-
-            .stepper button {
-                width: 30px;
-                height: 30px;
-                border-radius: 50%;
-                background: var(--card);
-                font-size: 16px;
-                font-weight: 700;
-                color: var(--ink);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: .12s;
-                box-shadow: 0 1px 2px rgba(30,42,30,.07)
-            }
-
-                .stepper button:hover {
-                    background: #fff;
-                    transform: scale(1.05)
-                }
-
-                .stepper button:disabled {
-                    opacity: .3;
-                    cursor: not-allowed;
-                    transform: none
-                }
-
-            .stepper .n {
-                width: 24px;
-                text-align: center;
-                font-family: var(--mono);
-                font-size: 13.5px;
-                font-weight: 700
-            }
-
-        .nores {
-            padding: 30px 0;
-            text-align: center;
-            color: var(--muted);
-            font-size: 14px
-        }
-
-        /* Sticky Bottom Checkout Bar */
-        .bar {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 150;
-            background: var(--ink);
-            color: #E4E8E1;
-            padding: 14px 20px;
-            box-shadow: 0 -6px 24px rgba(30,42,30,.16);
-        }
-
-        .bar-in {
-            max-width: 600px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 16px
-        }
-
-        .bar .l1 {
-            font-weight: 700;
-            font-size: 15px
-        }
-
-        .bar .l2 {
-            font-family: var(--mono);
-            font-size: 11px;
-            color: #9AA396;
-            margin-top: 2px;
-            letter-spacing: .02em
-        }
-
-        .bar button {
-            background: var(--orange);
-            color: var(--orange-txt);
-            padding: 12px 22px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 14.5px;
-            transition: .15s;
-            flex: none
-        }
-
-            .bar button:hover {
-                background: #FFBB55
-            }
-
-        /* Token Screen */
-        .tokenwrap {
-            display: flex;
-            justify-content: center;
-            padding: 10px 0 0
-        }
-
-        .token {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 28px 30px;
-            width: 100%;
-            max-width: 380px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(30,42,30,.05),0 14px 34px rgba(30,42,30,.08)
-        }
-
-            .token .num {
-                font-size: 68px;
-                font-weight: 700;
-                letter-spacing: -.05em;
-                line-height: 1;
-                margin: 12px 0 4px
-            }
-
-            .token .who {
-                font-family: var(--mono);
-                font-size: 13.5px;
-                color: var(--body-txt)
-            }
-
-        .dash {
-            border: none;
-            border-top: 2px dashed var(--line-2);
-            margin: 20px 0 18px
-        }
-
-        .statedot {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            margin: 0 auto 12px
-        }
-
-        .token h2 {
-            font-size: 21px;
-            margin-bottom: 4px
-        }
-
-        .token .note {
-            font-size: 13.5px;
-            color: var(--muted);
-            margin-bottom: 4px
-        }
-
-        .count {
-            font-family: var(--mono);
-            font-size: 32px;
-            font-weight: 700;
-            letter-spacing: -.03em;
-            margin: 8px 0 2px
-        }
-
-        .breakdown {
-            background: var(--card-2);
-            border-radius: 12px;
-            padding: 12px 15px;
-            margin: 18px 0 4px;
-            text-align: left
-        }
-
-        .bl {
-            display: flex;
-            justify-content: space-between;
-            font-family: var(--mono);
-            font-size: 11.5px;
-            color: var(--body-txt);
-            padding: 2px 0
-        }
-
-        .bt {
-            display: flex;
-            justify-content: space-between;
-            font-family: var(--mono);
-            font-size: 12.5px;
-            font-weight: 700;
-            padding-top: 7px;
-            margin-top: 5px;
-            border-top: 1px solid var(--line-2)
-        }
-
-        .olist {
-            text-align: left;
-            margin-top: 20px
-        }
-
-        .oline {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            font-size: 14px;
-            padding: 4px 0
-        }
-
-            .oline .q {
-                font-family: var(--mono);
-                color: var(--muted);
-                margin-right: 8px;
-                font-size: 12.5px
-            }
-
-        .ototal {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            font-size: 14.5px;
-            padding-top: 10px;
-            margin-top: 8px;
-            border-top: 1px solid var(--line)
-        }
-
-        .paynote {
-            font-family: var(--mono);
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 12px;
-            text-align: center;
-            letter-spacing: .04em
-        }
-
-        @media(max-width:600px) {
-            .head h1 {
-                font-size: 25px
-            }
-
-            .token .num {
-                font-size: 56px
-            }
-
-            .field-group {
-                grid-template-columns: 1fr
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Canteen — VIT Bhopal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEME TOKENS
+   home    = neutral cream picker
+   bistro  = blue on white
+   dakshin = green on white
+   mayuri  = orange on black
+   ============================================================ */
+:root,
+[data-theme="home"]{
+  --bg:#F5F1E6; --bg-2:#EFEADC; --card:#FFFFFF;
+  --ink:#1C1C1A; --muted:#8C8676; --line:#E5DFCE; --line-2:#D5CDB6;
+  --accent:#1C1C1A; --accent-ink:#F5F1E6; --accent-soft:#EDE9DC;
+  --hero-grad:linear-gradient(135deg,#F5F1E6,#EFEADC);
+  --shadow:0 1px 2px rgba(28,28,26,.05),0 8px 22px rgba(28,28,26,.06);
+}
+[data-theme="bistro"]{
+  --bg:#FFFFFF; --bg-2:#EEF4FF; --card:#FFFFFF;
+  --ink:#0C2340; --muted:#6F86A8; --line:#DCE7FB; --line-2:#C1D4F4;
+  --accent:#2F6FE0; --accent-ink:#FFFFFF; --accent-soft:#E7F0FF;
+  --hero-grad:linear-gradient(135deg,#EAF2FF 0%,#FFFFFF 65%);
+  --shadow:0 1px 2px rgba(20,60,140,.05),0 10px 26px rgba(20,60,140,.08);
+}
+[data-theme="dakshin"]{
+  --bg:#FFFFFF; --bg-2:#EAFAF0; --card:#FFFFFF;
+  --ink:#0F3322; --muted:#6C9080; --line:#DBF2E3; --line-2:#BEE6CC;
+  --accent:#1E9257; --accent-ink:#FFFFFF; --accent-soft:#E4F8EB;
+  --hero-grad:linear-gradient(135deg,#E7F9EE 0%,#FFFFFF 65%);
+  --shadow:0 1px 2px rgba(15,80,50,.05),0 10px 26px rgba(15,80,50,.08);
+}
+[data-theme="mayuri"]{
+  --bg:#141210; --bg-2:#1C1915; --card:#1D1A16;
+  --ink:#F4EDE0; --muted:#9C9284; --line:#332E27; --line-2:#463F34;
+  --accent:#F2941C; --accent-ink:#1A1000; --accent-soft:#2A2117;
+  --hero-grad:radial-gradient(120% 140% at 20% -10%,#241C0F 0%,#141210 60%);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; transition:background .35s ease,color .35s ease;
+  min-height:100vh; position:relative; overflow-x:hidden;
+}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.15}
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+.mono{font-family:'Space Mono',ui-monospace,monospace}
+.eyebrow{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* faint per-theme texture, purely decorative */
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+  background-image:var(--texture); transition:opacity .35s ease;
+}
+[data-theme="home"]{ --texture:none; }
+[data-theme="bistro"]{ --texture:radial-gradient(circle,#2F6FE0 1px,transparent 1px); background-size:26px 26px; }
+[data-theme="bistro"]::before{ background-image:radial-gradient(circle,#2F6FE0 1px,transparent 1px); background-size:26px 26px; opacity:.05; }
+[data-theme="dakshin"]::before{ background-image:repeating-linear-gradient(115deg,#1E9257 0,#1E9257 1px,transparent 1px,transparent 22px); opacity:.045; }
+[data-theme="mayuri"]::before{ background-image:radial-gradient(circle,#F2941C 1px,transparent 1px); background-size:24px 24px; opacity:.06; }
+
+/* ---------- prototype / demo controls ---------- */
+.demobar{
+  position:sticky; top:0; z-index:300; background:#141210; color:#D9D3C6;
+  padding:8px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  font-family:'Space Mono',monospace;
+}
+.demotag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#83796A;border:1px dashed #3B362E;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.demosp{flex:1}
+.demobar button{font-size:11px;padding:5px 11px;border:1px solid #3B362E;border-radius:6px;color:#C6BEAE;transition:.15s}
+.demobar button:hover{border-color:var(--accent);color:var(--accent)}
+.demobar button:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- layout shell ---------- */
+.view{position:relative;z-index:1;transition:opacity .22s ease, transform .22s ease}
+.view.leaving{opacity:0;transform:translateY(6px)}
+.shell{max-width:640px;margin:0 auto;padding:40px 20px 130px}
+
+/* ============================================================
+   HOME — stall picker
+   ============================================================ */
+.head{margin-bottom:28px}
+.head h1{font-size:32px;margin:9px 0 8px}
+.head p{color:var(--muted);font-size:15px}
+
+.stalls{display:grid;gap:16px}
+.stall{
+  background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 22px;
+  text-align:left; width:100%; display:flex; align-items:center; gap:18px;
+  box-shadow:var(--shadow); transition:transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s;
+  opacity:0; animation:cardIn .5s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--i,0) * 90ms);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.stall:hover{transform:translateY(-3px)}
+.stall:active{transform:translateY(-1px) scale(.99)}
+.stall-body{flex:1;min-width:0}
+.stall h3{font-size:22px;margin:5px 0 3px}
+.stall .tag{color:var(--muted);font-size:13.5px}
+.stall-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex:none}
+.swatch{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex:none;transition:transform .25s}
+.stall:hover .swatch{transform:scale(1.08) rotate(6deg)}
+.sw-bistro{background:#2F6FE0} .sw-dakshin{background:#1E9257} .sw-mayuri{background:#181512;border:2px solid #F2941C;color:#F2941C}
+.wait{display:flex;align-items:baseline;gap:5px;justify-content:flex-end}
+.wait b{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.wait span{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.06em}
+.statusline{display:flex;align-items:center;gap:6px;margin-top:11px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.04em}
+.sd{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+@media(prefers-reduced-motion:no-preference){ .sd.live{animation:blink 1.8s ease-in-out infinite} }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.s-free{color:#1E9257} .s-mod{color:#C98A16} .s-busy{color:#C6503F}
+.stall.off{opacity:.45;pointer-events:none}
+.shortest{
+  font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:#1E9257;background:#E4F5E9;padding:3px 8px;border-radius:5px;display:inline-block;margin-top:10px;
+}
+
+/* ============================================================
+   MENU — themed hero + filters + list
+   ============================================================ */
+.hero{
+  background:var(--hero-grad); border-radius:20px; padding:26px 24px; margin-bottom:20px;
+  border:1px solid var(--line); transition:padding .25s ease;
+}
+.hero.compact{padding:15px 24px}
+.hero .backlink{
+  font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted); display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; transition:.15s,margin .25s;
+}
+.hero.compact .backlink{margin-bottom:8px}
+.hero .backlink:hover{color:var(--ink)}
+.hero h1{font-size:30px;margin:0 0 6px;transition:font-size .25s ease}
+.hero.compact h1{font-size:22px}
+.hero .sub{color:var(--muted);font-size:14px;transition:opacity .2s,max-height .25s;max-height:40px;overflow:hidden}
+.hero.compact .sub{opacity:0;max-height:0}
+.chip-live{
+  display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 13px;border-radius:20px;
+  background:var(--card);border:1px solid var(--line);font-family:'Space Mono',monospace;font-size:12px;
+  color:var(--ink); transition:margin .25s;
+}
+.hero.compact .chip-live{margin-top:0}
+.chip-live b{color:var(--accent)}
+
+.filters{display:flex;gap:9px;align-items:center;margin-bottom:14px;position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;transition:background .35s}
+.chiprow{position:relative;display:flex;gap:6px;overflow-x:auto;flex:1;padding:3px 2px}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{
+  white-space:nowrap;padding:7px 14px;border-radius:20px;font-size:13.5px;font-weight:500;
+  background:var(--card);color:var(--muted);border:1px solid var(--line);transition:.2s;position:relative;z-index:1;
+}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vegtog{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:7px 12px;
+  border:1px solid var(--line);border-radius:20px;background:var(--card);white-space:nowrap;cursor:pointer;user-select:none;flex:none;transition:.2s;
+}
+.vegtog.on{border-color:#1E9257;background:#E4F5E9;color:#1E9257}
+.tr{position:relative;width:30px;height:17px;background:var(--line-2);border-radius:9px;transition:.2s;flex:none}
+.tr input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tk{position:absolute;top:2px;left:2px;width:13px;height:13px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none}
+.tr:has(input:checked){background:#1E9257}
+.tr:has(input:checked) .tk{transform:translateX(13px)}
+
+.namefield{margin-bottom:16px}
+.namefield label{display:block;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.namefield input{
+  width:100%;padding:13px 15px;border:1px solid var(--line-2);border-radius:12px;background:var(--card);color:var(--ink);
+  transition:border-color .15s;
+}
+.namefield input:focus{border-color:var(--accent)}
+.namefield input::placeholder{color:var(--muted);opacity:.7}
+
+.menucard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px;box-shadow:var(--shadow)}
+.row{
+  display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);
+  opacity:0;animation:rowIn .4s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 35ms);
+}
+@keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.row:last-child{border-bottom:none}
+.tile{
+  width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none;
+}
+.row-body{flex:1;min-width:0}
+.row-name{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row-meta{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-top:3px}
+.quick{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);padding:2px 6px;border-radius:4px;font-weight:700}
+.row.out{opacity:.4!important;animation:none!important}
+.outl{font-family:'Space Mono',monospace;font-size:10.5px;color:#C6503F;letter-spacing:.06em;text-transform:uppercase}
+.vmark{width:13px;height:13px;border:1.5px solid;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.vmark::after{content:'';width:5.5px;height:5.5px;border-radius:50%;background:currentColor}
+.v-veg{color:#1E9257} .v-egg{color:#C98A16} .v-non{color:#C6503F}
+
+.stepper{display:flex;align-items:center;gap:2px;background:var(--bg-2);border-radius:22px;padding:4px;flex:none}
+.stepper button{width:30px;height:30px;border-radius:50%;background:var(--card);font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stepper button:hover{transform:scale(1.08)}
+.stepper button:active{transform:scale(.92)}
+.stepper button:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.stepper .n{width:22px;text-align:center;font-family:'Space Mono',monospace;font-size:13.5px;font-weight:700;display:inline-block}
+.stepper .n.pop{animation:numPop .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes numPop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.addbtn{
+  padding:8px 16px;border-radius:20px;font-weight:700;font-size:13px;flex:none;
+  background:var(--accent-soft);color:var(--accent);border:1px solid transparent;transition:.15s;
+}
+.addbtn:hover{background:var(--accent);color:var(--accent-ink)}
+.addbtn:active{transform:scale(.94)}
+.nores{padding:34px 0;text-align:center;color:var(--muted);font-size:14px}
+
+/* fly-to-cart dot */
+.flydot{
+  position:fixed;z-index:400;border-radius:50%;pointer-events:none;
+  background:var(--accent);width:14px;height:14px;
+}
+
+/* ---------- sticky cart bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:16px;z-index:150;display:flex;justify-content:center;
+  padding:0 16px;transform:translateY(120%);opacity:0;transition:transform .38s cubic-bezier(.22,1.4,.36,1),opacity .25s;
+}
+.bar.show{transform:translateY(0);opacity:1}
+.bar-in.bumpit{animation:barBump .3s ease}
+@keyframes barBump{0%{transform:scale(1)}30%{transform:scale(1.03)}100%{transform:scale(1)}}
+.bar-in{
+  max-width:600px;width:100%;background:var(--ink);color:var(--bg);border-radius:16px;
+  padding:13px 14px 13px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.28);
+}
+[data-theme="mayuri"] .bar-in{background:var(--accent);color:var(--accent-ink)}
+.bar .l1{font-weight:700;font-size:14.5px}
+.bar .l2{font-family:'Space Mono',monospace;font-size:11px;opacity:.65;margin-top:3px}
+.bar button{
+  background:var(--accent);color:var(--accent-ink);padding:12px 22px;border-radius:11px;font-weight:700;font-size:14.5px;
+  transition:transform .15s,opacity .15s;flex:none;
+}
+[data-theme="mayuri"] .bar button{background:var(--ink);color:var(--bg)}
+.bar button:hover{opacity:.9}
+.bar button:active{transform:scale(.96)}
+
+/* ---------- cart sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,10,8,.5);z-index:160;opacity:0;animation:scrimIn .2s ease forwards}
+@keyframes scrimIn{to{opacity:1}}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:22px 22px 0 0;z-index:170;
+  max-height:88vh;overflow-y:auto;padding:22px 20px 28px;max-width:640px;margin:0 auto;
+  transform:translateY(100%);animation:sheetUp .38s cubic-bezier(.22,1.2,.36,1) forwards;
+}
+@keyframes sheetUp{to{transform:translateY(0)}}
+.sheet-handle{width:38px;height:4px;background:var(--line-2);border-radius:3px;margin:0 auto 18px}
+.sheet h2{font-size:20px;margin-bottom:3px}
+.sheet .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.cline{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cline .nm{flex:1;min-width:0;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.cline .pr{font-family:'Space Mono',monospace;font-size:14px;width:58px;text-align:right}
+.breakdown{background:var(--bg-2);border-radius:14px;padding:14px 16px;margin:16px 0}
+.bl{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:12.5px;color:var(--ink);padding:3px 0;opacity:.75}
+.bt{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:13.5px;font-weight:700;padding-top:8px;margin-top:6px;border-top:1px solid var(--line-2)}
+.totrow{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0 3px}
+.sheetbtns{display:flex;gap:9px;margin-top:18px}
+.ghostbtn{border:1px solid var(--line-2);background:var(--card);padding:13px 16px;border-radius:12px;font-weight:600;transition:.15s;flex:none}
+.ghostbtn:hover{border-color:var(--ink)}
+.placebtn{
+  flex:1;background:var(--accent);color:var(--accent-ink);padding:13px 16px;border-radius:12px;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .15s;
+}
+.placebtn:disabled{opacity:.75}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:currentColor;animation:spin .7s linear infinite}
+[data-theme="bistro"] .spin,[data-theme="dakshin"] .spin{border-color:rgba(255,255,255,.4);border-top-color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checkwrap{width:16px;height:16px}
+.checkwrap svg{width:100%;height:100%}
+.checkwrap path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;animation:draw .35s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ============================================================
+   TOKEN / ORDER STATUS
+   ============================================================ */
+.tokenwrap{display:flex;justify-content:center;padding:30px 0 0}
+.token{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 32px;width:100%;max-width:390px;text-align:center;
+  box-shadow:var(--shadow); opacity:0; animation:tokenIn .45s cubic-bezier(.22,1.2,.36,1) forwards;
+}
+@keyframes tokenIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.token .num{
+  font-family:'Space Mono',monospace;font-size:70px;font-weight:700;letter-spacing:-.05em;line-height:1;margin:14px 0 6px;
+  color:var(--accent); opacity:0; animation:numIn .5s .1s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes numIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.token .who{font-family:'Space Mono',monospace;font-size:13.5px;color:var(--muted)}
+.dash{border:none;border-top:2px dashed var(--line-2);margin:22px 0 20px}
+.statedot{width:11px;height:11px;border-radius:50%;margin:0 auto 13px;transition:background .3s}
+@media(prefers-reduced-motion:no-preference){ .statedot.pulse{animation:dotpulse 1.6s ease-in-out infinite} }
+@keyframes dotpulse{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 7px transparent}}
+.token h2{font-size:21px;margin-bottom:5px}
+.token .note{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.count{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;letter-spacing:-.03em;margin:10px 0 2px;color:var(--ink)}
+.steps{display:flex;justify-content:center;margin:20px 0 4px}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative}
+.step .bead{width:11px;height:11px;border-radius:50%;background:var(--line-2);border:2px solid var(--card);z-index:2;transition:background .3s,transform .3s}
+.step.done .bead{background:var(--accent)}
+.step.now .bead{background:var(--accent);transform:scale(1.25)}
+.step .txt{font-size:10.5px;color:var(--muted);font-family:'Space Mono',monospace}
+.step.now .txt,.step.done .txt{color:var(--ink)}
+.step::before{content:'';position:absolute;top:5px;left:-50%;width:100%;height:2px;background:var(--line);z-index:1;transition:background .35s}
+.step:first-child::before{display:none}
+.step.done::before{background:var(--accent)}
+.olist{text-align:left;margin-top:20px}
+.oline{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;padding:5px 0}
+.oline .q{font-family:'Space Mono',monospace;color:var(--muted);margin-right:9px;font-size:12.5px}
+.ototal{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px;padding-top:11px;margin-top:8px;border-top:1px solid var(--line)}
+.paynote{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:12px;text-align:center;letter-spacing:.04em}
+.back-order{display:block;text-align:center;margin-top:22px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:.15s}
+.back-order:hover{color:var(--ink)}
+
+/* confetti */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:250;overflow:hidden}
+.confetti i{position:absolute;top:-14px;border-radius:2px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.1}}
+
+/* reveal transition circle */
+#reveal{position:fixed;width:40px;height:40px;border-radius:50%;pointer-events:none;z-index:500;display:none}
+
+@media(max-width:600px){
+  .head h1{font-size:26px}
+  .token .num{font-size:56px}
+  .hero h1{font-size:25px}
+}
+</style>
 </head>
 <body>
 
-    <div class="top-nav">
-        <div class="brand">🍔 VIT Canteen</div>
-        <div class="active-tag">Student App</div>
+<div class="demobar">
+  <span class="demotag">Demo controls</span>
+  <button id="rushBtn">Simulate rush</button>
+  <button id="advanceBtn">Advance my order</button>
+  <div class="demosp"></div>
+  <button id="resetBtn">Reset</button>
+</div>
+
+<div id="root"></div>
+<div id="reveal"></div>
+
+<script>
+/* ============================================================
+   CANTEENS  — id doubles as the data-theme value
+   ============================================================ */
+const CANTEENS=[
+  {id:'mayuri', name:'Mayuri',  swatch:'sw-mayuri',  cooks:2, tag:'Chaat, paneer & everyday favourites', accent:'#F2941C'},
+  {id:'bistro', name:'Bistro',  swatch:'sw-bistro',  cooks:2, tag:'Cafe-style pasta, shakes & Chinese',   accent:'#2F6FE0'},
+  {id:'dakshin',name:'AB Dakshin',swatch:'sw-dakshin',cooks:2, tag:'Pizza, tandoor & South Indian',        accent:'#1E9257'},
+];
+
+/* ============================================================
+   MENU — from the three xlsx files. cat + diet added by hand.
+   ============================================================ */
+const ITEMS=[
+  {id:'m1', c:'mayuri', name:'Chole Bhature',        price:120, prep:10, stock:true,  cat:'Main course', diet:'veg'},
+  {id:'m2', c:'mayuri', name:'French Fries',         price:90,  prep:5,  stock:false, cat:'Snacks',      diet:'veg'},
+  {id:'m3', c:'mayuri', name:'Momos',                price:110, prep:10, stock:true,  cat:'Snacks',      diet:'veg'},
+  {id:'m4', c:'mayuri', name:'Veg Sandwich',         price:130, prep:8,  stock:true,  cat:'Snacks',      diet:'veg'},
+  {id:'m5', c:'mayuri', name:'Paneer Kulcha',        price:110, prep:10, stock:true,  cat:'Main course', diet:'veg'},
+  {id:'m6', c:'mayuri', name:'Wrap',                 price:100, prep:5,  stock:true,  cat:'Snacks',      diet:'veg'},
+  {id:'m7', c:'mayuri', name:'Soya Chaap',           price:150, prep:10, stock:true,  cat:'Main course', diet:'veg'},
+  {id:'m8', c:'mayuri', name:'Paneer Tikka',         price:200, prep:15, stock:true,  cat:'Main course', diet:'veg'},
+  {id:'m9', c:'mayuri', name:'Pastry',               price:70,  prep:2,  stock:false, cat:'Desserts',    diet:'egg'},
+  {id:'m10',c:'mayuri', name:'Softy',                price:90,  prep:2,  stock:true,  cat:'Desserts',    diet:'veg'},
+  {id:'m11',c:'mayuri', name:'Paneer Butter Masala', price:160, prep:10, stock:true,  cat:'Main course', diet:'veg'},
+  {id:'m12',c:'mayuri', name:'Aaloo Chaat',          price:50,  prep:3,  stock:true,  cat:'Chaat',       diet:'veg'},
+  {id:'m13',c:'mayuri', name:'Papdi Chaat',          price:60,  prep:5,  stock:true,  cat:'Chaat',       diet:'veg'},
+  {id:'m14',c:'mayuri', name:'Tandoori Roti',        price:15,  prep:2,  stock:true,  cat:'Breads',      diet:'veg'},
+  {id:'b1', c:'bistro', name:'Noodles',              price:120, prep:7,  stock:true,  cat:'Chinese',     diet:'veg'},
+  {id:'b2', c:'bistro', name:'Spring Roll',          price:150, prep:8,  stock:true,  cat:'Chinese',     diet:'veg'},
+  {id:'b3', c:'bistro', name:'Omelette',             price:60,  prep:10, stock:true,  cat:'Breakfast',   diet:'egg'},
+  {id:'b4', c:'bistro', name:'Lasagna',              price:150, prep:15, stock:true,  cat:'Continental', diet:'veg'},
+  {id:'b5', c:'bistro', name:'Oreo Shake',           price:120, prep:10, stock:true,  cat:'Beverages',   diet:'veg'},
+  {id:'b6', c:'bistro', name:'Truffle Cake',         price:140, prep:2,  stock:false, cat:'Desserts',    diet:'egg'},
+  {id:'b7', c:'bistro', name:'Burger',               price:90,  prep:5,  stock:true,  cat:'Fast food',   diet:'veg'},
+  {id:'b8', c:'bistro', name:'Pasta',                price:150, prep:10, stock:true,  cat:'Continental', diet:'veg'},
+  {id:'b9', c:'bistro', name:'Soup',                 price:60,  prep:5,  stock:false, cat:'Continental', diet:'veg'},
+  {id:'b10',c:'bistro', name:'Brownie',              price:90,  prep:5,  stock:true,  cat:'Desserts',    diet:'egg'},
+  {id:'b11',c:'bistro', name:'Chilli Chicken',       price:180, prep:15, stock:true,  cat:'Chinese',     diet:'non'},
+  {id:'b12',c:'bistro', name:'Chicken Tikka',        price:200, prep:15, stock:true,  cat:'Tandoor',     diet:'non'},
+  {id:'b13',c:'bistro', name:'Cold Coffee',          price:120, prep:10, stock:true,  cat:'Beverages',   diet:'veg'},
+  {id:'b14',c:'bistro', name:'Mocktail',             price:100, prep:10, stock:true,  cat:'Beverages',   diet:'veg'},
+  {id:'d1', c:'dakshin',name:'Margherita Pizza',     price:150, prep:15, stock:true,  cat:'Fast food',      diet:'veg'},
+  {id:'d2', c:'dakshin',name:'Samosa',               price:20,  prep:2,  stock:true,  cat:'Snacks',         diet:'veg'},
+  {id:'d3', c:'dakshin',name:'Tandoori Chicken',     price:260, prep:20, stock:false, cat:'Tandoor',        diet:'non'},
+  {id:'d4', c:'dakshin',name:'Chicken Fried Rice',   price:130, prep:10, stock:true,  cat:'Rice & noodles', diet:'non'},
+  {id:'d5', c:'dakshin',name:'Garlic Naan',          price:30,  prep:3,  stock:true,  cat:'Breads',         diet:'veg'},
+  {id:'d6', c:'dakshin',name:'Dragon Chicken',       price:180, prep:8,  stock:true,  cat:'Tandoor',        diet:'non'},
+  {id:'d7', c:'dakshin',name:'Chicken 65',           price:190, prep:10, stock:false, cat:'Tandoor',        diet:'non'},
+  {id:'d8', c:'dakshin',name:'Masala Dosa',          price:110, prep:7,  stock:true,  cat:'South Indian',   diet:'veg'},
+  {id:'d9', c:'dakshin',name:'Uttapam',              price:60,  prep:8,  stock:false, cat:'South Indian',   diet:'veg'},
+  {id:'d10',c:'dakshin',name:'Coffee',               price:25,  prep:5,  stock:true,  cat:'Beverages',      diet:'veg'},
+  {id:'d11',c:'dakshin',name:'Hot Dog',              price:60,  prep:2,  stock:true,  cat:'Fast food',      diet:'non'},
+  {id:'d12',c:'dakshin',name:'Wrap',                 price:100, prep:2,  stock:false, cat:'Fast food',      diet:'veg'},
+  {id:'d13',c:'dakshin',name:'Donut',                price:60,  prep:5,  stock:true,  cat:'Desserts',       diet:'egg'},
+  {id:'d14',c:'dakshin',name:'Juice',                price:100, prep:5,  stock:false, cat:'Beverages',      diet:'veg'},
+];
+const QUICK=3;
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let S;
+function freshState(){
+  const stock={}; ITEMS.forEach(i=>stock[i.id]=i.stock);
+  return {
+    stall:null, cat:'All', vegOnly:false,
+    cart:{}, name:'', myOrderId:null, placing:false,
+    stock, orders:[], counters:{mayuri:0,bistro:0,dakshin:0},
+  };
+}
+S=freshState();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const item=id=>ITEMS.find(i=>i.id===id);
+const canteen=id=>CANTEENS.find(c=>c.id===id);
+const money=n=>'₹'+n;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dietLabel={veg:'Veg',egg:'Contains egg',non:'Non-veg'};
+const vmark=d=>`<span class="vmark v-${d}" title="${dietLabel[d]}" aria-label="${dietLabel[d]}"></span>`;
+
+/* ---- WAIT-TIME ENGINE ----------------------------------------
+   1. Sum the cooking minutes sitting in the ACCEPTED lane -> queueLoad
+   2. Divide by the number of cooks (parallel work)        -> queueWait
+   3. Add YOUR order's single longest item (max, not sum —
+      a roti and a tikka cook side by side)                -> your ETA
+   --------------------------------------------------------------- */
+const orderPrep=o=>Math.max(0,...o.lines.map(l=>item(l.id).prep));
+const queueLoad=cid=>S.orders.filter(o=>o.canteen===cid&&o.state==='ACCEPTED').reduce((s,o)=>s+orderPrep(o),0);
+const queueWait=cid=>Math.ceil(queueLoad(cid)/canteen(cid).cooks);
+const linesPrep=lines=>Math.max(0,...lines.map(l=>item(l.id).prep));
+const etaFor=(cid,lines)=>Math.max(1,queueWait(cid)+linesPrep(lines));
+function busyLevel(cid){ const w=queueWait(cid); return w<5?'free':w<12?'mod':'busy'; }
+const cartLines=()=>Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({id,q}));
+const cartTotal=()=>cartLines().reduce((s,l)=>s+item(l.id).price*l.q,0);
+const cartCount=()=>cartLines().reduce((s,l)=>s+l.q,0);
+const myOrder=()=>S.orders.find(o=>o.id===S.myOrderId);
+function fmtAgo(ts){const s=Math.floor((Date.now()-ts)/1000);return s<60?s+' sec':Math.floor(s/60)+' min';}
+const remaining=o=>Math.max(0,o.eta-(Date.now()-o.acceptedAt)/60000);
+function mmss(m){const t=Math.max(0,Math.round(m*60));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+const tok=n=>'#'+String(n).padStart(3,'0');
+const initial=name=>name.trim()[0]?.toUpperCase()||'?';
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function accept(o){ o.state='ACCEPTED'; o.acceptedAt=Date.now(); o.eta=etaFor(o.canteen,o.lines); }
+function markReady(o){ o.state='READY'; o.readyAt=Date.now(); if('vibrate' in navigator) navigator.vibrate([200,100,200]); }
+function markDelivered(o){ o.state='DELIVERED'; o.deliveredAt=Date.now(); }
+
+function advanceMyOrder(){
+  const o=myOrder(); if(!o) return;
+  if(o.state==='PLACED'){ accept(o); render(); }
+  else if(o.state==='ACCEPTED'){ markReady(o); render(); fireConfetti(); }
+  else if(o.state==='READY'){ markDelivered(o); render(); }
+}
+
+function simulateRush(){
+  const names=['aditya','priya','rohan','sneha','kabir','ananya','vikram','neha'];
+  for(let i=0;i<6;i++){
+    const c=CANTEENS[Math.floor(Math.random()*3)];
+    const pool=ITEMS.filter(x=>x.c===c.id&&S.stock[x.id]);
+    if(!pool.length) continue;
+    const lines=[{id:pool[Math.floor(Math.random()*pool.length)].id,q:1}];
+    S.counters[c.id]++;
+    const o={
+      id:'o'+Date.now()+i+Math.random().toString(36).slice(2,5),
+      token:tok(S.counters[c.id]), canteen:c.id, lines,
+      total:lines.reduce((s,l)=>s+item(l.id).price*l.q,0),
+      who:names[Math.floor(Math.random()*names.length)],
+      state:'PLACED', placedAt:Date.now()-Math.floor(Math.random()*50000),
+      acceptedAt:null,readyAt:null,deliveredAt:null,eta:null,mine:false,
+    };
+    S.orders.push(o);
+    if(Math.random()>0.3) accept(o);
+  }
+  render();
+}
+
+/* ============================================================
+   REVEAL TRANSITION  (tap a stall -> its colour washes the screen)
+   ============================================================ */
+function playReveal(fromEl, color, cb){
+  if(REDUCE){ cb(); return; }
+  const reveal=document.getElementById('reveal');
+  const rect=fromEl.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const maxDim=Math.hypot(window.innerWidth,window.innerHeight);
+  const scale=(maxDim*2.3)/40;
+  reveal.style.transition='none';
+  reveal.style.background=color;
+  reveal.style.left=cx+'px'; reveal.style.top=cy+'px';
+  reveal.style.transform='translate(-50%,-50%) scale(0)';
+  reveal.style.opacity='1'; reveal.style.display='block';
+  reveal.offsetHeight;
+  reveal.style.transition='transform .5s cubic-bezier(.65,0,.35,1)';
+  reveal.style.transform=`translate(-50%,-50%) scale(${scale})`;
+  setTimeout(()=>{
+    cb();
+    setTimeout(()=>{
+      reveal.style.transition='opacity .35s ease';
+      reveal.style.opacity='0';
+      setTimeout(()=>{ reveal.style.display='none'; },370);
+    },20);
+  },340);
+}
+function crossfade(mutate){
+  const rootEl=document.getElementById('root');
+  const v=rootEl.querySelector('.view');
+  if(REDUCE||!v){ mutate(); render(); return; }
+  v.classList.add('leaving');
+  setTimeout(()=>{ mutate(); render(); },160);
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+function fireConfetti(){
+  if(REDUCE) return;
+  const colors=['#F2941C','#2F6FE0','#1E9257','#F4EDE0'];
+  const wrap=document.createElement('div');
+  wrap.className='confetti';
+  document.body.appendChild(wrap);
+  for(let i=0;i<26;i++){
+    const p=document.createElement('i');
+    const size=5+Math.random()*6;
+    p.style.left=Math.random()*100+'vw';
+    p.style.width=size+'px'; p.style.height=(size*.6)+'px';
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(1.1+Math.random()*.9)+'s';
+    p.style.animationDelay=(Math.random()*.25)+'s';
+    wrap.appendChild(p);
+  }
+  setTimeout(()=>wrap.remove(),2200);
+}
+
+/* ============================================================
+   FLY TO CART
+   ============================================================ */
+function flyToCart(fromEl){
+  if(REDUCE) return;
+  const bar=document.querySelector('.bar.show .bar-in');
+  const start=fromEl.getBoundingClientRect();
+  const dot=document.createElement('div');
+  dot.className='flydot';
+  dot.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#F2941C';
+  dot.style.left=(start.left+start.width/2-7)+'px';
+  dot.style.top=(start.top+start.height/2-7)+'px';
+  document.body.appendChild(dot);
+  const endX = bar ? bar.getBoundingClientRect().left+30 : window.innerWidth/2;
+  const endY = bar ? bar.getBoundingClientRect().top+20 : window.innerHeight-40;
+  dot.animate([
+    {transform:'translate(0,0) scale(1)',opacity:1},
+    {transform:`translate(${endX-(start.left+start.width/2-7)}px, ${endY-(start.top+start.height/2-7)}px) scale(.3)`,opacity:.2}
+  ],{duration:480,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>dot.remove();
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+function viewHome(){
+  const rows=CANTEENS.map(c=>({c,w:queueWait(c.id),lvl:busyLevel(c.id)}));
+  const best=rows.reduce((a,b)=>b.w<a.w?b:a);
+  const words={free:'Moving fast',mod:'Filling up',busy:'Heavy rush'};
+  return `<div class="view shell">
+    <div class="head">
+      <div class="eyebrow">Campus canteen · VIT Bhopal</div>
+      <h1>Where are you ordering from?</h1>
+      <p>Live wait times from all three stalls. Pick the shortest one.</p>
     </div>
+    <div class="stalls">
+      ${rows.map(({c,w,lvl},n)=>`
+        <button class="stall" data-stall="${c.id}" style="--i:${n}">
+          <div class="stall-body">
+            <div class="eyebrow">Stall 0${n+1}</div>
+            <h3>${c.name}</h3>
+            <div class="tag">${c.tag}</div>
+            <div class="statusline s-${lvl}"><span class="sd live"></span>${words[lvl]}</div>
+            ${best.c.id===c.id?'<span class="shortest">Shortest wait right now</span>':''}
+          </div>
+          <div class="stall-right">
+            <div class="wait"><b>${w}</b><span>MIN</span></div>
+            <span class="swatch ${c.swatch}">→</span>
+          </div>
+        </button>`).join('')}
+    </div>
+  </div>`;
+}
 
-    <div id="root"></div>
+function viewMenu(){
+  const c=canteen(S.stall);
+  const all=ITEMS.filter(i=>i.c===c.id);
+  const cats=['All',...new Set(all.map(i=>i.cat))];
+  let list=S.cat==='All'?all:all.filter(i=>i.cat===S.cat);
+  if(S.vegOnly) list=list.filter(i=>i.diet==='veg');
+  list=[...list].sort((a,b)=>(S.stock[b.id]?1:0)-(S.stock[a.id]?1:0));
+  const n=cartCount();
 
-    <script>
-        const CANTEENS = [
-            { id: 'mayuri', name: 'Mayuri', color: 'orange', cooks: 2, tag: 'Chaat, paneer & everyday favourites' },
-            { id: 'bistro', name: 'Bistro', color: 'blue', cooks: 2, tag: 'Cafe-style pasta, shakes & Chinese' },
-            { id: 'dakshin', name: 'AB Dakshin', color: 'green', cooks: 2, tag: 'Pizza, tandoor & South Indian' },
-        ];
-
-        const ITEMS = [
-            // MAYURI
-            { id: 'm1', c: 'mayuri', name: 'Chole Bhature', price: 120, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
-            { id: 'm2', c: 'mayuri', name: 'French Fries', price: 90, prep: 5, stock: false, cat: 'Snacks', diet: 'veg' },
-            { id: 'm3', c: 'mayuri', name: 'Momos', price: 110, prep: 10, stock: true, cat: 'Snacks', diet: 'veg' },
-            { id: 'm4', c: 'mayuri', name: 'Veg Sandwich', price: 130, prep: 8, stock: true, cat: 'Snacks', diet: 'veg' },
-            { id: 'm5', c: 'mayuri', name: 'Paneer Kulcha', price: 110, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
-            { id: 'm6', c: 'mayuri', name: 'Wrap', price: 100, prep: 5, stock: true, cat: 'Snacks', diet: 'veg' },
-            { id: 'm7', c: 'mayuri', name: 'Soya Chaap', price: 150, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
-            { id: 'm8', c: 'mayuri', name: 'Paneer Tikka', price: 200, prep: 15, stock: true, cat: 'Main course', diet: 'veg' },
-            { id: 'm9', c: 'mayuri', name: 'Pastry', price: 70, prep: 2, stock: false, cat: 'Desserts', diet: 'egg' },
-            { id: 'm10', c: 'mayuri', name: 'Softy', price: 90, prep: 2, stock: true, cat: 'Desserts', diet: 'veg' },
-            { id: 'm11', c: 'mayuri', name: 'Paneer Butter Masala', price: 160, prep: 10, stock: true, cat: 'Main course', diet: 'veg' },
-            { id: 'm12', c: 'mayuri', name: 'Aaloo Chaat', price: 50, prep: 3, stock: true, cat: 'Chaat', diet: 'veg' },
-            { id: 'm13', c: 'mayuri', name: 'Papdi Chaat', price: 60, prep: 5, stock: true, cat: 'Chaat', diet: 'veg' },
-            { id: 'm14', c: 'mayuri', name: 'Tandoori Roti', price: 15, prep: 2, stock: true, cat: 'Breads', diet: 'veg' },
-            // BISTRO
-            { id: 'b1', c: 'bistro', name: 'Noodles', price: 120, prep: 7, stock: true, cat: 'Chinese', diet: 'veg' },
-            { id: 'b2', c: 'bistro', name: 'Spring Roll', price: 150, prep: 8, stock: true, cat: 'Chinese', diet: 'veg' },
-            { id: 'b3', c: 'bistro', name: 'Omelette', price: 60, prep: 10, stock: true, cat: 'Breakfast', diet: 'egg' },
-            { id: 'b4', c: 'bistro', name: 'Lasagna', price: 150, prep: 15, stock: true, cat: 'Continental', diet: 'veg' },
-            { id: 'b5', c: 'bistro', name: 'Oreo Shake', price: 120, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
-            { id: 'b6', c: 'bistro', name: 'Truffle Cake', price: 140, prep: 2, stock: false, cat: 'Desserts', diet: 'egg' },
-            { id: 'b7', c: 'bistro', name: 'Burger', price: 90, prep: 5, stock: true, cat: 'Fast food', diet: 'veg' },
-            { id: 'b8', c: 'bistro', name: 'Pasta', price: 150, prep: 10, stock: true, cat: 'Continental', diet: 'veg' },
-            { id: 'b9', c: 'bistro', name: 'Soup', price: 60, prep: 5, stock: false, cat: 'Continental', diet: 'veg' },
-            { id: 'b10', c: 'bistro', name: 'Brownie', price: 90, prep: 5, stock: true, cat: 'Desserts', diet: 'egg' },
-            { id: 'b11', c: 'bistro', name: 'Chilli Chicken', price: 180, prep: 15, stock: true, cat: 'Chinese', diet: 'non' },
-            { id: 'b12', c: 'bistro', name: 'Chicken Tikka', price: 200, prep: 15, stock: true, cat: 'Tandoor', diet: 'non' },
-            { id: 'b13', c: 'bistro', name: 'Cold Coffee', price: 120, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
-            { id: 'b14', c: 'bistro', name: 'Mocktail', price: 100, prep: 10, stock: true, cat: 'Beverages', diet: 'veg' },
-            // AB DAKSHIN
-            { id: 'd1', c: 'dakshin', name: 'Margherita Pizza', price: 150, prep: 15, stock: true, cat: 'Fast food', diet: 'veg' },
-            { id: 'd2', c: 'dakshin', name: 'Samosa', price: 20, prep: 2, stock: true, cat: 'Snacks', diet: 'veg' },
-            { id: 'd3', c: 'dakshin', name: 'Tandoori Chicken', price: 260, prep: 20, stock: false, cat: 'Tandoor', diet: 'non' },
-            { id: 'd4', c: 'dakshin', name: 'Chicken Fried Rice', price: 130, prep: 10, stock: true, cat: 'Rice & noodles', diet: 'non' },
-            { id: 'd5', c: 'dakshin', name: 'Garlic Naan', price: 30, prep: 3, stock: true, cat: 'Breads', diet: 'veg' },
-            { id: 'd6', c: 'dakshin', name: 'Dragon Chicken', price: 180, prep: 8, stock: true, cat: 'Tandoor', diet: 'non' },
-            { id: 'd7', c: 'dakshin', name: 'Chicken 65', price: 190, prep: 10, stock: false, cat: 'Tandoor', diet: 'non' },
-            { id: 'd8', c: 'dakshin', name: 'Masala Dosa', price: 110, prep: 7, stock: true, cat: 'South Indian', diet: 'veg' },
-            { id: 'd9', c: 'dakshin', name: 'Uttapam', price: 60, prep: 8, stock: false, cat: 'South Indian', diet: 'veg' },
-            { id: 'd10', c: 'dakshin', name: 'Coffee', price: 25, prep: 5, stock: true, cat: 'Beverages', diet: 'veg' },
-            { id: 'd11', c: 'dakshin', name: 'Hot Dog', price: 60, prep: 2, stock: true, cat: 'Fast food', diet: 'non' },
-            { id: 'd12', c: 'dakshin', name: 'Wrap', price: 100, prep: 2, stock: false, cat: 'Fast food', diet: 'veg' },
-            { id: 'd13', c: 'dakshin', name: 'Donut', price: 60, prep: 5, stock: true, cat: 'Desserts', diet: 'egg' },
-            { id: 'd14', c: 'dakshin', name: 'Juice', price: 100, prep: 5, stock: false, cat: 'Beverages', diet: 'veg' },
-        ];
-
-        const QUICK = 3;
-
-        let S = {
-            stall: null, cat: 'All', vegOnly: false, searchQuery: '',
-            cart: {}, name: '', currentOrder: null
-        };
-
-        const item = id => ITEMS.find(i => i.id === id);
-        const canteen = id => CANTEENS.find(c => c.id === id);
-        const now = () => Date.now();
-        const money = n => '₹' + n;
-        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const dietLabel = { veg: 'Veg', egg: 'Contains egg', non: 'Non-veg' };
-        const vmark = d => `<span class="vmark v-${d}" title="${dietLabel[d]}" aria-label="${dietLabel[d]}"></span>`;
-
-        const cartLines = () => Object.entries(S.cart).filter(([, q]) => q > 0).map(([id, q]) => ({ id, q }));
-        const cartTotal = () => cartLines().reduce((s, l) => s + item(l.id).price * l.q, 0);
-        const cartCount = () => cartLines().reduce((s, l) => s + l.q, 0);
-        const linesPrep = lines => Math.max(0, ...lines.map(l => item(l.id).prep));
-        function mmss(m) { const t = Math.max(0, Math.round(m * 60)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
-
-        function placeOrder() {
-            const lines = cartLines(); if (!lines.length) return;
-            const cid = S.stall;
-            const tokenNum = Math.floor(100 + Math.random() * 800);
-            const prepMinutes = linesPrep(lines) + 5; // queue estimate
-
-            S.currentOrder = {
-                token: '#' + tokenNum, canteen: cid, lines, total: cartTotal(),
-                who: S.name.trim() || 'Student', state: 'ACCEPTED',
-                placedAt: now(), acceptedAt: now(), etaMinutes: prepMinutes
-            };
-            S.cart = {};
-            render();
-        }
-
-        function viewStudent() {
-            if (S.currentOrder) return `<div class="shell">${tokenScreen(S.currentOrder)}</div>`;
-            if (!S.stall) return `<div class="shell">${picker()}</div>`;
-            return `<div class="shell">${menu()}</div>${bar()}`;
-        }
-
-        function picker() {
-            return `
-      <div class="head">
-        <div class="eyebrow">Select Stall</div>
-        <h1>Where are you ordering from?</h1>
-        <p>Check live queue status and order ahead to save time.</p>
-      </div>
-      <div class="stalls">
-        ${CANTEENS.map((c, n) => `
-          <button class="stall" data-stall="${c.id}">
-            <div class="stall-body">
-              <div class="eyebrow">Stall 0${n + 1}</div>
-              <h3>${c.name}</h3>
-              <div class="tag">${c.tag}</div>
-              <div class="statusline s-free"><span class="sd"></span>Taking Orders</div>
-            </div>
-            <div class="stall-right">
-              <div class="wait"><b>${5 + n * 3}</b><span>MIN</span></div>
-              <span class="arrow a-${c.color}">→</span>
-            </div>
-          </button>
-        `).join('')}
-      </div>`;
-        }
-
-        function menu() {
-            const c = canteen(S.stall);
-            const all = ITEMS.filter(i => i.c === c.id);
-            const cats = ['All', ...new Set(all.map(i => i.cat))];
-            let list = S.cat === 'All' ? all : all.filter(i => i.cat === S.cat);
-            if (S.vegOnly) list = list.filter(i => i.diet === 'veg');
-            if (S.searchQuery.trim()) {
-                const q = S.searchQuery.toLowerCase().trim();
-                list = list.filter(i => i.name.toLowerCase().includes(q));
-            }
-
-            return `
-      <div class="head">
-        <button class="backlink" id="backBtn">← Choose another stall</button>
-        <h1>Ordering from ${c.name}</h1>
-        <p>Select items and enter your details to proceed</p>
+  return `<div class="view">
+    <div class="shell" style="padding-bottom:130px">
+      <div class="hero" id="heroBlock">
+        <button class="backlink" id="backBtn">← All stalls</button>
+        <h1>${c.name}</h1>
+        <div class="sub">${c.tag}</div>
+        <div class="chip-live"><span class="sd live"></span>Queue right now: <b>${queueWait(c.id)} min</b> · ${c.cooks} counters open</div>
       </div>
 
-      <div class="field-group">
-        <div class="field">
-          <label for="nameIn">Student Name / Reg No</label>
-          <input id="nameIn" placeholder="e.g. Aman · 22BCE1002" value="${esc(S.name)}">
-        </div>
-        <div class="field">
-          <label for="searchIn">Search Menu</label>
-          <input id="searchIn" placeholder="Search dish..." value="${esc(S.searchQuery)}">
-        </div>
+      <div class="namefield">
+        <label for="nameIn">Your name</label>
+        <input id="nameIn" placeholder="e.g. Saad · 24BCG10040" value="${esc(S.name)}">
       </div>
 
       <div class="filters">
-        <div class="chips">${cats.map(k => `<button data-cat="${esc(k)}" class="${S.cat === k ? 'on' : ''}">${esc(k)}</button>`).join('')}</div>
-        <label class="vegtog ${S.vegOnly ? 'on' : ''}">
-          <span class="tr"><input type="checkbox" id="vegTog" ${S.vegOnly ? 'checked' : ''}><span class="tk"></span></span>Veg Only
+        <div class="chiprow">${cats.map(k=>`<button class="chip ${S.cat===k?'on':''}" data-cat="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+        <label class="vegtog ${S.vegOnly?'on':''}">
+          <span class="tr"><input type="checkbox" id="vegTog" ${S.vegOnly?'checked':''}><span class="tk"></span></span>Veg
         </label>
       </div>
 
       <div class="menucard">
-        ${list.length ? list.map(i => {
-                const out = !i.stock, q = S.cart[i.id] || 0;
-                return `<div class="row ${out ? 'out' : ''}">
-            ${vmark(i.diet)}
+        ${list.length?list.map((i,idx)=>{
+          const out=!S.stock[i.id], q=S.cart[i.id]||0;
+          return `<div class="row ${out?'out':''}" style="--i:${idx}" id="row-${i.id}">
+            <div class="tile">${initial(i.name)}</div>
             <div class="row-body">
-              <div class="row-name">${esc(i.name)}${i.prep <= QUICK && !out ? '<span class="quick">Quick</span>' : ''}</div>
-              <div class="row-meta">${out ? '<span class="outl">Out of stock</span>' : money(i.price) + ' · ~' + i.prep + ' min'}</div>
+              <div class="row-name">${esc(i.name)}${vmark(i.diet)}${i.prep<=QUICK&&!out?'<span class="quick">Quick</span>':''}</div>
+              <div class="row-meta">${out?'<span class="outl">Out of stock</span>':money(i.price)+' · ~'+i.prep+' min'}</div>
             </div>
-            ${out ? '' : `<div class="stepper">
-              <button data-dec="${i.id}" ${q ? '' : 'disabled'}>−</button>
-              <span class="n">${q}</span>
-              <button data-inc="${i.id}">+</button></div>`}
+            <div id="action-${i.id}">${out?'':q>0
+              ?`<div class="stepper"><button data-dec="${i.id}" aria-label="Remove one">−</button><span class="n" id="qtyNum-${i.id}">${q}</span><button data-inc="${i.id}" aria-label="Add one">+</button></div>`
+              :`<button class="addbtn" data-inc="${i.id}">Add</button>`}</div>
           </div>`;
-            }).join('') : '<div class="nores">No dishes matching your filter.</div>'}
-      </div>`;
-        }
+        }).join(''):'<div class="nores">Nothing here matches that filter.</div>'}
+      </div>
+    </div>
+    <div class="bar" id="barWrap"><div class="bar-in">
+      <div style="flex:1">
+        <div class="l1" id="barL1"></div>
+        <div class="l2" id="barL2"></div>
+      </div>
+      <button id="openCart">Review</button>
+    </div></div>
+  </div>`;
+}
 
-        function bar() {
-            const n = cartCount(); if (!n) return '';
-            const lines = cartLines(), cid = S.stall;
-            return `<div class="bar"><div class="bar-in">
-        <div style="flex:1">
-          <div class="l1">${n} item${n > 1 ? 's' : ''} · ${money(cartTotal())}</div>
-          <div class="l2">Estimated prep: ~${linesPrep(lines) + 5} mins</div>
-        </div>
-        <button id="placeBtn">Place Order</button>
-      </div></div>`;
-        }
+function cartSheetHTML(){
+  const lines=cartLines(), cid=S.stall, c=canteen(cid);
+  const qw=queueWait(cid), mine=linesPrep(lines), eta=etaFor(cid,lines);
+  const slowest=lines.length?lines.reduce((a,b)=>item(b.id).prep>item(a.id).prep?b:a):null;
+  return `<div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheetEl">
+    <div class="sheet-handle"></div>
+    <h2>Your order</h2>
+    <div class="sub">${c.name} · pay at the counter when you collect</div>
+    ${lines.map(l=>{const i=item(l.id);return `<div class="cline" id="cline-${i.id}">
+      <div class="nm">${vmark(i.diet)}${esc(i.name)}</div>
+      <div class="stepper"><button data-dec="${i.id}" aria-label="Remove one">−</button><span class="n" id="clineQty-${i.id}">${l.q}</span><button data-inc="${i.id}" aria-label="Add one">+</button></div>
+      <div class="pr" id="clinePrice-${i.id}">${money(i.price*l.q)}</div></div>`;}).join('')}
+    <div class="totrow"><span>Total</span><span id="sheetGrandTotal">${money(cartTotal())}</span></div>
+    <div class="breakdown">
+      <div class="bl"><span id="bkQueueLabel">Queue ahead of you</span><span id="bkQueue">${qw} min</span></div>
+      <div class="bl"><span id="bkCookLabel">Cooking ${slowest?esc(item(slowest.id).name):'your order'}</span><span id="bkCook">${mine} min</span></div>
+      <div class="bt"><span>Ready in about</span><span id="bkTotal">${eta} min</span></div>
+    </div>
+    <div class="sheetbtns">
+      <button class="ghostbtn" id="closeCart">Keep adding</button>
+      <button class="placebtn" id="placeBtn" ${S.placing?'disabled':''}>${
+        S.placing==='loading' ? '<span class="spin"></span> Placing order'
+        : S.placing==='done' ? '<span class="checkwrap"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span> Placed'
+        : 'Place order'
+      }</button>
+    </div>
+  </div>`;
+}
 
-        function tokenScreen(o) {
-            const c = canteen(o.canteen);
-            const elapsedMinutes = (now() - o.acceptedAt) / 60000;
-            const remMinutes = Math.max(0, o.etaMinutes - elapsedMinutes);
+function viewToken(o){
+  const c=canteen(o.canteen);
+  const stages=['PLACED','ACCEPTED','READY','DELIVERED'];
+  const labels=['Placed','Cooking','Ready','Picked up'];
+  const idx=stages.indexOf(o.state);
+  const M={
+    PLACED:{dot:c.accent,pulse:true, h:'Order received', note:"The vendor hasn't started yet."},
+    ACCEPTED:{dot:c.accent,pulse:false, h:'Cooking now', note:'Your order is on the stove.'},
+    READY:{dot:'#1E9257',pulse:true, h:'Ready for pickup', note:`Show ${o.token} at the ${c.name} counter.`},
+    DELIVERED:{dot:'#8C8676',pulse:false,h:'Picked up',note:'Enjoy your meal.'},
+  }[o.state];
 
-            return `<div class="tokenwrap"><div class="token">
-        <div class="eyebrow">${esc(c.name)}</div>
-        <div class="num">${o.token}</div>
-        <div class="who">${esc(o.who)}</div>
-        <hr class="dash">
-        <div class="statedot" style="background:${remMinutes === 0 ? 'var(--green)' : 'var(--blue)'}"></div>
-        <h2>${remMinutes === 0 ? 'Order Ready for Pickup!' : 'Cooking in Kitchen'}</h2>
-        <div class="note">${remMinutes === 0 ? `Show token ${o.token} at counter.` : 'Your order is currently being prepared.'}</div>
+  let mid='';
+  if(o.state==='ACCEPTED'){
+    mid=`<div class="count mono" id="countdownNum">${mmss(remaining(o))}</div><div class="note">until it's ready</div>
+    <div class="breakdown">
+      <div class="bl"><span>Queue when accepted</span><span>${Math.max(0,o.eta-linesPrep(o.lines))} min</span></div>
+      <div class="bl"><span>Cooking your order</span><span>${linesPrep(o.lines)} min</span></div>
+      <div class="bt"><span>Total estimate</span><span>${o.eta} min</span></div>
+    </div>`;
+  } else if(o.state==='READY'){
+    mid=`<div class="note" id="waitingNote">waiting at the counter · ${fmtAgo(o.readyAt)}</div>`;
+  }
 
-        ${remMinutes > 0 ? `<div class="count">${mmss(remMinutes)}</div><div class="note">Estimated prep time</div>` : ''}
+  const steps=`<div class="steps">${stages.map((s,i)=>
+    `<div class="step ${i<idx?'done':i===idx?'now':''}"><div class="bead"></div><div class="txt">${labels[i]}</div></div>`).join('')}</div>`;
 
-        <div class="olist">
-          ${o.lines.map(l => `<div class="oline"><span><span class="q">${l.q}×</span>${esc(item(l.id).name)}</span><span>${money(item(l.id).price * l.q)}</span></div>`).join('')}
-          <div class="ototal"><span>Total Paid</span><span>${money(o.total)}</span></div>
-        </div>
-        <div class="paynote">Pay cash / UPI at counter during pickup</div>
-      </div></div>
-      <div style="text-align:center;margin-top:22px">
-        <button class="backlink" id="newOrderBtn">← Place Another Order</button>
-      </div>`;
-        }
+  return `<div class="view shell">
+    <div class="tokenwrap"><div class="token">
+      <div class="eyebrow">${esc(c.name)}</div>
+      <div class="num mono">${o.token}</div>
+      <div class="who">${esc(o.who)}</div>
+      <hr class="dash">
+      <div class="statedot ${M.pulse?'pulse':''}" style="background:${M.dot};color:${M.dot}"></div>
+      <h2>${M.h}</h2>
+      <div class="note">${esc(M.note)}</div>
+      ${steps}
+      ${mid}
+      <div class="olist">
+        ${o.lines.map(l=>`<div class="oline"><span><span class="q">${l.q}×</span>${esc(item(l.id).name)}</span><span>${money(item(l.id).price*l.q)}</span></div>`).join('')}
+        <div class="ototal"><span>Total</span><span>${money(o.total)}</span></div>
+      </div>
+      <div class="paynote">Pay at the counter when you collect</div>
+    </div></div>
+    <button class="back-order" id="newOrderBtn">← Order something else</button>
+  </div>`;
+}
 
-        const root = document.getElementById('root');
-        function render() {
-            const f = document.activeElement?.id, sel = document.activeElement?.selectionStart;
-            root.innerHTML = viewStudent();
-            if (f) { const el = document.getElementById(f); if (el && el.tagName === 'INPUT') { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) { } } }
-        }
+/* ============================================================
+   RENDER
+   ============================================================ */
+const root=document.getElementById('root');
+let sheetOpen=false;
 
-        document.addEventListener('click', e => {
-            const t = e.target.closest('[data-stall],[data-cat],[data-inc],[data-dec],#backBtn,#placeBtn,#newOrderBtn');
-            if (!t) return; const d = t.dataset;
-            if (d.stall) { S.stall = d.stall; S.cat = 'All'; S.searchQuery = ''; render(); return; }
-            if (d.cat !== undefined && t.matches('.chips button')) { S.cat = d.cat; render(); return; }
-            if (d.inc) { S.cart[d.inc] = (S.cart[d.inc] || 0) + 1; render(); return; }
-            if (d.dec) { S.cart[d.dec] = Math.max(0, (S.cart[d.dec] || 0) - 1); render(); return; }
-            if (t.id === 'backBtn') { S.stall = null; S.cart = {}; render(); return; }
-            if (t.id === 'placeBtn') { placeOrder(); return; }
-            if (t.id === 'newOrderBtn') { S.currentOrder = null; S.stall = null; S.cart = {}; render(); return; }
-        });
+function render(){
+  const focus=document.activeElement?.id, sel=document.activeElement?.selectionStart;
+  const o=myOrder();
 
-        document.addEventListener('input', e => {
-            if (e.target.id === 'nameIn') S.name = e.target.value;
-            if (e.target.id === 'searchIn') { S.searchQuery = e.target.value; render(); }
-        });
+  let html;
+  if(o && o.state!=='DELIVERED'){ document.documentElement.setAttribute('data-theme',o.canteen); html=viewToken(o); }
+  else if(S.stall){ document.documentElement.setAttribute('data-theme',S.stall); html=viewMenu(); }
+  else{ document.documentElement.setAttribute('data-theme','home'); html=viewHome(); }
 
-        document.addEventListener('change', e => {
-            if (e.target.id === 'vegTog') { S.vegOnly = e.target.checked; render(); }
-        });
+  root.innerHTML=html;
 
-        setInterval(() => { if (S.currentOrder) render(); }, 1000);
+  document.getElementById('advanceBtn').disabled=!o||o.state==='DELIVERED';
 
-        render();
-    </script>
+  if(focus){const el=document.getElementById(focus);
+    if(el&&el.tagName==='INPUT'){el.focus();try{el.setSelectionRange(sel,sel);}catch(e){}}}
+
+  const hero=document.getElementById('heroBlock');
+  if(hero) window.dispatchEvent(new Event('scroll'));
+
+  // sync the cart bar's text/visibility against the freshly-mounted menu, no animation replay
+  if(S.stall && !(o && o.state!=='DELIVERED')) updateCartBar();
+}
+
+/* ---------- scroll: shrink the hero on the menu page ---------- */
+window.addEventListener('scroll',()=>{
+  const hero=document.getElementById('heroBlock');
+  if(!hero) return;
+  hero.classList.toggle('compact',window.scrollY>60);
+});
+
+/* ============================================================
+   TARGETED PATCHES
+   These update just the text/DOM that changed, instead of
+   re-rendering the whole screen — that's what stopped the
+   entrance animations from replaying on every tap / every tick.
+   ============================================================ */
+function popNumber(el){
+  if(!el) return;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+function bumpBar(){
+  const inEl=document.querySelector('#barWrap .bar-in');
+  if(!inEl) return;
+  inEl.classList.remove('bumpit'); void inEl.offsetWidth; inEl.classList.add('bumpit');
+}
+function updateCartBar(){
+  const n=cartCount();
+  const bw=document.getElementById('barWrap');
+  if(!bw) return;
+  if(n===0){ bw.classList.remove('show'); return; }
+  bw.classList.add('show');
+  document.getElementById('barL1').textContent=`${n} item${n>1?'s':''} · ${money(cartTotal())}`;
+  document.getElementById('barL2').textContent=`${queueWait(S.stall)} min queue + ${linesPrep(cartLines())} min cooking`;
+}
+function updateSheetTotals(){
+  const cid=S.stall, lines=cartLines();
+  if(!lines.length) return;
+  const qw=queueWait(cid), mine=linesPrep(lines), eta=etaFor(cid,lines);
+  const slowest=lines.reduce((a,b)=>item(b.id).prep>item(a.id).prep?b:a);
+  const set=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
+  set('sheetGrandTotal',money(cartTotal()));
+  set('bkQueue',qw+' min');
+  set('bkCook',mine+' min');
+  set('bkCookLabel','Cooking '+esc(item(slowest.id).name));
+  set('bkTotal',eta+' min');
+}
+function patchQty(id){
+  const q=S.cart[id]||0;
+
+  // menu row (only exists if we're currently browsing that stall's menu)
+  const actionEl=document.getElementById('action-'+id);
+  if(actionEl){
+    actionEl.innerHTML=q>0
+      ?`<div class="stepper"><button data-dec="${id}" aria-label="Remove one">−</button><span class="n" id="qtyNum-${id}">${q}</span><button data-inc="${id}" aria-label="Add one">+</button></div>`
+      :`<button class="addbtn" data-inc="${id}">Add</button>`;
+    if(q>0) popNumber(document.getElementById('qtyNum-'+id));
+  }
+
+  // cart sheet line, if the sheet is open
+  if(sheetOpen){
+    const lineEl=document.getElementById('cline-'+id);
+    if(q>0 && lineEl){
+      document.getElementById('clineQty-'+id).textContent=q;
+      document.getElementById('clinePrice-'+id).textContent=money(item(id).price*q);
+      popNumber(document.getElementById('clineQty-'+id));
+    } else if(q===0 && lineEl){
+      lineEl.remove();
+    }
+    if(cartCount()===0){ closeCartSheet(); return; }
+    updateSheetTotals();
+  }
+
+  updateCartBar();
+  if(cartCount()>0) bumpBar();
+}
+
+function openCartSheet(){
+  if(sheetOpen) return;
+  sheetOpen=true;
+  root.insertAdjacentHTML('beforeend',cartSheetHTML());
+}
+function closeCartSheet(){
+  if(!sheetOpen) return;
+  sheetOpen=false;
+  const scrim=document.getElementById('scrim'), sheet=document.getElementById('sheetEl');
+  if(REDUCE||!scrim||!sheet){ scrim?.remove(); sheet?.remove(); return; }
+  sheet.style.transition='transform .28s cubic-bezier(.4,0,.2,1)';
+  sheet.style.transform='translateY(100%)';
+  scrim.style.transition='opacity .25s ease';
+  scrim.style.opacity='0';
+  setTimeout(()=>{ scrim.remove(); sheet.remove(); },260);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-stall],[data-cat],[data-inc],[data-dec],#backBtn,#openCart,#closeCart,#scrim,#placeBtn,#newOrderBtn,#rushBtn,#advanceBtn,#resetBtn');
+  if(!t) return;
+  const d=t.dataset;
+
+  if(d.stall){
+    const c=canteen(d.stall);
+    playReveal(t,c.accent,()=>{ S.stall=d.stall; S.cat='All'; sheetOpen=false; render(); });
+    return;
+  }
+  if(d.cat!==undefined && t.matches('.chip')){ S.cat=d.cat; render(); return; }
+  if(d.inc){
+    S.cart[d.inc]=(S.cart[d.inc]||0)+1;
+    flyToCart(t);
+    patchQty(d.inc);
+    return;
+  }
+  if(d.dec){
+    S.cart[d.dec]=Math.max(0,(S.cart[d.dec]||0)-1);
+    patchQty(d.dec);
+    return;
+  }
+  if(t.id==='backBtn'){ crossfade(()=>{ S.stall=null; S.cart={}; sheetOpen=false; }); return; }
+  if(t.id==='openCart'){ openCartSheet(); return; }
+  if(t.id==='closeCart'||t.id==='scrim'){ closeCartSheet(); return; }
+  if(t.id==='newOrderBtn'){ crossfade(()=>{ S.myOrderId=null; S.stall=null; S.cart={}; }); return; }
+  if(t.id==='rushBtn'){ simulateRush(); return; }
+  if(t.id==='advanceBtn'){ advanceMyOrder(); return; }
+  if(t.id==='resetBtn'){ S=freshState(); sheetOpen=false; render(); return; }
+
+  if(t.id==='placeBtn'){
+    if(S.placing) return;
+    const lines=cartLines(); if(!lines.length) return;
+    S.placing='loading';
+    const btn=document.getElementById('placeBtn');
+    if(btn) btn.innerHTML='<span class="spin"></span> Placing order';
+    setTimeout(()=>{
+      const cid=S.stall, c=canteen(cid);
+      S.counters[cid]++;
+      const o={
+        id:'o'+Date.now()+Math.random().toString(36).slice(2,6),
+        token:tok(S.counters[cid]), canteen:cid, lines, total:cartTotal(),
+        who:S.name.trim()||'Guest', state:'PLACED', placedAt:Date.now(),
+        acceptedAt:null,readyAt:null,deliveredAt:null,eta:null,mine:true,
+      };
+      S.orders.push(o);
+      S.placing='done';
+      const btn2=document.getElementById('placeBtn');
+      if(btn2) btn2.innerHTML='<span class="checkwrap"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span> Placed';
+      setTimeout(()=>{
+        S.myOrderId=o.id; S.cart={}; S.placing=false; sheetOpen=false;
+        crossfade(()=>{});
+      },420);
+    },650);
+    return;
+  }
+});
+
+document.addEventListener('input',e=>{ if(e.target.id==='nameIn') S.name=e.target.value; });
+document.addEventListener('change',e=>{ if(e.target.id==='vegTog'){ S.vegOnly=e.target.checked; render(); } });
+
+/* ---------- live ticker: text-only patches, never touches layout ---------- */
+setInterval(()=>{
+  if(document.activeElement?.tagName==='INPUT') return;
+  const o=myOrder();
+  if(!o) return;
+  if(o.state==='ACCEPTED'){
+    const el=document.getElementById('countdownNum');
+    if(el) el.textContent=mmss(remaining(o));
+  } else if(o.state==='READY'){
+    const el=document.getElementById('waitingNote');
+    if(el) el.textContent=`waiting at the counter · ${fmtAgo(o.readyAt)}`;
+  }
+},1000);
+
+simulateRush();
+render();
+</script>
 </body>
 </html>
