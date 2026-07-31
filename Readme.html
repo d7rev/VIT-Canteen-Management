@@ -1,7 +1,165 @@
-<html>
-    <body>
-        <script>
-            window.location = "https://docs.pwabuilder.com/#/builder/android?id=publish";
-        </script>
-    </body>
-</html>
+# 🍽️ Campus Canteen — Smart Queue & Pre-Order System
+
+A real-time queue and pre-order platform built for VIT Bhopal's campus canteens, designed to solve peak-hour congestion, long physical queues, and uncertainty about food readiness.
+
+Students order ahead from any of three canteens and track exactly when their food will be ready — live, without refreshing. Vendors get a real-time dashboard to manage incoming demand instead of an unmanaged crowd at the counter.
+
+Two lightweight apps, one shared Firebase backend, zero custom server.
+
+---
+
+## 🧩 The Problem
+
+Peak-hour canteen congestion creates long waits, crowding, and uncertainty about when food will be ready — for students trying to grab a quick meal between classes, and for vendors trying to manage demand they can't see coming.
+
+## ✅ The Solution
+
+| Requirement | How it's addressed |
+|---|---|
+| Token generation | Atomic, transaction-safe token counters — no collisions, even under concurrent load |
+| Live wait-time estimates | Calculated in real time from actual kitchen queue load, not a fixed number |
+| Pickup slots | Order now, or schedule a future pickup time slot |
+| Popular item tracking | Live "trending today" tracking, per canteen, on both apps |
+| Merchant/vendor view | A lightweight live board — Incoming → Preparing → Ready, with daily sales summary |
+
+---
+
+## ✨ Features
+
+### Customer app
+- 🔴 Live order tracking (Placed → Accepted → Ready → Picked up) — no refresh needed
+- 🎟️ Token generation with real-time queue position and ETA
+- 📅 Pickup-slot scheduling for pre-orders
+- 🔥 Auto-scrolling "famous items" carousel, curated per canteen
+- 🔍 Cross-canteen search — find any dish across all three stalls instantly
+- 📜 Local order history
+- ⭐ Post-pickup ratings & feedback
+- 💳 UPI payment option (deep-link) alongside pay-at-counter
+- 🔔 Browser notifications + sound alerts when an order is accepted/ready
+- 🌐 Bilingual UI — English / Hindi toggle
+- 📱 Installable as a PWA / Android app
+
+### Vendor app ("Kitchen Rail")
+- 📋 Live Incoming / Preparing / Ready lanes, synced instantly with customer orders
+- ✅ Accept / reject (with reason) / mark-ready / mark-delivered workflow
+- ⚙️ Auto-accept and pause-orders controls per canteen
+- 📦 Real-time stock management — mark items out of stock instantly
+- 🔊 Sound alert on new incoming orders
+- 📊 Daily sales summary and top-sellers panel
+- 🌐 Bilingual UI, same real-time backend
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────┐                         ┌─────────────────────┐
+│   Customer App       │                         │    Vendor App        │
+│  (canteen-customer-   │                         │  (canteen-vendor-    │
+│   site.html)          │                         │   app.html)           │
+└──────────┬────────────┘                         └──────────┬────────────┘
+           │                                                   │
+           │        onSnapshot (real-time listeners)          │
+           └───────────────────┐             ┌─────────────────┘
+                                ▼             ▼
+                      ┌────────────────────────────┐
+                      │   Firebase Cloud Firestore   │
+                      │  orders / meta/stock /       │
+                      │  meta/settings / counters     │
+                      └────────────────────────────┘
+```
+
+Both apps read and write to the **same Firestore collections**. There's no custom backend — Firestore's `onSnapshot` listeners push every change (a new order, an accepted order, a stock update) to both apps instantly.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Languages:** JavaScript (ES6+), HTML5, CSS3
+- **Frontend:** Vanilla JS single-page apps — no framework, no build step
+- **Backend:** [Firebase Cloud Firestore](https://firebase.google.com/docs/firestore) — serverless, real-time NoSQL
+- **Hosting:** [Netlify](https://netlify.com)
+- **Distribution:** PWA (Web App Manifest + Service Worker), packaged into an installable Android APK via [PWABuilder](https://www.pwabuilder.com)
+
+---
+
+## 📁 Project Structure
+
+```
+├── customer-app/
+│   ├── canteen-customer-site.html   # Student-facing ordering app
+│   ├── manifest.json                 # PWA manifest
+│   ├── sw.js                         # Service worker (offline shell + install)
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-192.png
+│   └── icon-maskable-512.png
+│
+└── vendor-app/
+    ├── canteen-vendor-app.html      # Vendor/staff order-management board
+    ├── manifest.json
+    ├── sw.js
+    ├── icon-192.png
+    ├── icon-512.png
+    ├── icon-maskable-192.png
+    └── icon-maskable-512.png
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Set up Firebase
+
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Enable **Firestore Database** (start in test mode for development)
+3. Register a Web App and copy the `firebaseConfig` object
+4. Paste the **same config** into the `firebaseConfig` block near the top of both `canteen-customer-site.html` and `canteen-vendor-app.html`
+
+### 2. Run locally
+
+Both apps use ES modules, so they must be served over HTTP (not opened directly as a file):
+
+```bash
+# from inside customer-app/ or vendor-app/
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/canteen-customer-site.html` (or the vendor equivalent).
+
+### 3. Deploy
+
+Drag and drop the full `customer-app/` and `vendor-app/` folders onto [Netlify Drop](https://app.netlify.com/drop) (or connect the repo directly). Each needs to be deployed as its own site, since they're independent apps sharing one Firestore backend.
+
+### 4. Package as an Android app (optional)
+
+1. Go to [pwabuilder.com](https://www.pwabuilder.com)
+2. Paste your deployed URL (e.g. `https://yoursite.netlify.app/canteen-customer-site.html`)
+3. Click **Package for Stores → Android**
+4. Download the generated APK
+
+---
+
+## ⚠️ Known Limitations
+
+- Firestore is currently in **test mode** — before any production/long-term use, proper security rules need to be written (e.g., only vendors can write order status).
+- Real-time sync depends on network connectivity; there's no offline order queue.
+- UPI payment is a deep-link only — there's no payment gateway integration, so vendors must manually confirm payment was received.
+- Free-tier Firebase/Netlify limits would need upgrading well beyond hackathon-scale traffic.
+
+## 🔭 Future Improvements
+
+- Server-side (Cloud Functions) validation of orders and payments
+- Vendor authentication instead of an open vendor board
+- Push notifications via a real service (FCM) instead of browser Notification API only
+- Analytics dashboard for canteen management across all stalls
+
+---
+
+## 📄 License
+
+Add your preferred license here (e.g. MIT).
+
+## 🙌 Team
+
+Built by **[Your Team Name]** for **SOCF 2.0**.
