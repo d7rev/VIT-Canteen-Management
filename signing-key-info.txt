@@ -1,10 +1,10 @@
 Keep this file and signing.keystore in a safe place. You'll need these files if you want to upload future versions of your PWA to the Google Play Store.
 
 Key store file: signing.keystore
-Key store password: 14na3QQpGFs2
+Key store password: slWmMzNwVz0r
 Key alias: my-key-alias
-Key password: 14na3QQpGFs2
-Signer's full name: Kitchen Rail Admin
-Signer's organization: Kitchen Rail — Vendor Board
+Key password: slWmMzNwVz0r
+Signer's full name: Canteen Admin
+Signer's organization: Campus Canteen — VIT Bhopal
 Signer's organizational unit: Engineering
 Signer's country code: US
