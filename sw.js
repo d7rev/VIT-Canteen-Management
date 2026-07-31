@@ -1,12 +1,11 @@
 /* ============================================================
-   Service worker — makes the PWA installable and gives it a
-   basic offline fallback for the app shell itself.
-   It deliberately does NOT touch Firebase/Firestore traffic
-   (different origin) — orders always go straight to the network.
+   Service worker — makes the vendor board installable.
+   Does NOT touch Firebase/Firestore traffic (different origin) —
+   live order sync always goes straight to the network.
    ============================================================ */
-const CACHE = 'canteen-shell-v1';
+const CACHE = 'kitchenrail-shell-v1';
 const SHELL = [
-  './canteen-customer-site.html',
+  './canteen-vendor-app.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -26,8 +25,6 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  // Only manage same-origin GET requests for the shell itself.
-  // Firestore/Firebase calls (different origin) pass straight through, untouched.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   e.respondWith(

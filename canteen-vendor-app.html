@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" data-stall="mayuri">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitchen Rail — VIT Bhopal Canteens</title>
+
+<!-- ---------- PWA: makes this installable via PWABuilder ---------- -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#121017">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kitchen Rail">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Always a dark kitchen shell (low glare under kitchen lights).
+   Only the accent swaps per stall, so it still reads as the
+   same brand family as the customer site.
+   ============================================================ */
+:root{
+  --bg:#121017; --bg-2:#1A1720; --card:#1C1922; --card-2:#221E29;
+  --ink:#F1EDE6; --muted:#948C9C; --line:#302B38; --line-2:#433C4D;
+  --amber:#EFA63C; --amber-ink:#241703;
+  --blue:#5590E0; --blue-ink:#031024;
+  --green:#3FB876; --green-ink:#03170C;
+  --red:#E0684F; --red-bg:#2E1A16; --red-line:#4A2A22;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+[data-stall="mayuri"] { --accent:#F2941C; --accent-ink:#1A1000; --accent-soft:#2C2013; }
+[data-stall="bistro"] { --accent:#5590E0; --accent-ink:#08172E; --accent-soft:#182233; }
+[data-stall="dakshin"]{ --accent:#3FB876; --accent-ink:#04180D; --accent-soft:#152420; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--disp); background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* faint texture, echoes the customer site's per-stall pattern language */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,var(--accent) 1px,transparent 1px);
+  background-size:26px 26px; opacity:.045;
+}
+
+/* ---------- demo bar ---------- */
+.demobar{
+  position:sticky;top:0;z-index:300;background:#0A0910;color:#B8B0C4;
+  padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);
+}
+.demotag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6B647A;border:1px dashed #322C3D;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.demosp{flex:1}
+.demobar button{font-size:11px;padding:5px 11px;border:1px solid #322C3D;border-radius:6px;color:#C4BDD1;transition:.15s}
+.demobar button:hover{border-color:var(--accent);color:var(--accent)}
+.connbanner{
+  position:sticky;top:37px;z-index:290;padding:9px 16px;font-family:var(--mono);font-size:12.5px;
+  text-align:center;
+}
+.connbanner.unconfigured{background:#3A2E12;color:#F0C878}
+.connbanner.connecting{background:#22304A;color:#9DBBEF}
+.connbanner.error{background:#3A2016;color:#F0A896}
+
+.shell{max-width:1180px;margin:0 auto;padding:26px 22px 60px;position:relative;z-index:1}
+
+/* ---------- header ---------- */
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.head h1{font-size:29px;color:#fff;margin-top:8px;display:flex;align-items:center;gap:11px}
+.livedot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+@media(prefers-reduced-motion:no-preference){ .livedot{animation:pulse 1.8s ease-in-out infinite} }
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--accent)}50%{box-shadow:0 0 0 6px transparent}}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stallsel{
+  font-family:var(--disp);font-size:15px;font-weight:700;padding:10px 16px;border-radius:12px;
+  background:var(--accent-soft);border:1px solid var(--line-2);color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.clock{font-family:var(--mono);font-size:16px;color:var(--muted)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.tr{position:relative;width:32px;height:18px;background:var(--line-2);border-radius:9px;transition:.2s;flex:none}
+.tr input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tk{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none}
+.tr.acc:has(input:checked){background:var(--amber)}
+.tr.pau:has(input:checked){background:var(--red)}
+.tr:has(input:checked) .tk{transform:translateX(14px)}
+.pausednote{
+  background:var(--red-bg);border:1px solid var(--red-line);color:#F0A896;padding:12px 16px;border-radius:12px;
+  font-size:13.5px;margin-bottom:20px;
+}
+
+/* ---------- lanes ---------- */
+.lanes{display:grid;gap:20px;grid-template-columns:repeat(3,1fr);align-items:start}
+.lane h2{
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;
+  padding-bottom:11px;margin-bottom:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+}
+.lane.inc h2{color:var(--amber)} .lane.prep h2{color:var(--blue)} .lane.rdy h2{color:var(--green)}
+.cnt{font-family:var(--mono);font-size:11px;background:var(--card-2);border:1px solid var(--line);color:var(--muted);padding:2px 9px;border-radius:11px;font-weight:400}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:13px;
+  border-left:3px solid var(--lane-color,var(--line));
+  opacity:0;animation:cardIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card.inc{--lane-color:var(--amber)} .card.prep{--lane-color:var(--blue)} .card.rdy{--lane-color:var(--green)}
+.ctop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ctok{font-family:var(--mono);font-size:20px;font-weight:700;color:#fff}
+.cago{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.cago.late{color:var(--red)}
+.cwho{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:3px 0 12px;text-transform:capitalize}
+.citems{font-size:14px;line-height:1.75;margin-bottom:15px}
+.citems .q{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-right:6px}
+.bigbtn{width:100%;padding:14px;border-radius:11px;font-weight:700;font-size:15px;transition:.15s}
+.b-acc{background:var(--amber);color:var(--amber-ink)} .b-acc:hover{background:#FFB65C}
+.b-rdy{background:var(--green);color:var(--green-ink)} .b-rdy:hover{background:#57D190}
+.b-dlv{background:var(--ink);color:#121017} .b-dlv:hover{background:#fff}
+.b-rej{width:100%;padding:11px;border-radius:11px;font-size:13.5px;font-weight:500;color:var(--red);border:1px solid var(--red-line);margin-top:8px;transition:.15s}
+.b-rej:hover{background:var(--red-bg)}
+.empty{font-family:var(--mono);font-size:13px;color:#565064;padding:14px 0;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.reasons{display:grid;gap:7px;margin-top:12px;padding-top:13px;border-top:1px solid var(--line)}
+.reasons .rl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.reasons button{text-align:left;padding:10px 13px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;color:var(--ink);transition:.15s}
+.reasons button:hover{border-color:var(--red);color:var(--red)}
+.reasons .cancel{color:var(--muted)}
+
+/* ---------- stock ---------- */
+.stockcard{margin-top:28px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stockcard h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:14px}
+.sgrid{display:flex;flex-wrap:wrap;gap:8px}
+.sgrid button{padding:7px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--ink);transition:.15s;background:var(--card-2)}
+.sgrid button:hover{border-color:var(--muted)}
+.sgrid button.off{background:var(--red-bg);border-color:var(--red-line);color:var(--red);text-decoration:line-through}
+
+@media(max-width:860px){ .lanes{grid-template-columns:1fr} }
+
+/* ---------- language toggle ---------- */
+.langtog{font-size:11px;padding:5px 11px;border:1px solid #322C3D;border-radius:6px;color:#C4BDD1;background:none;transition:.15s}
+.langtog:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- order card tags (pickup slot / payment) ---------- */
+.ctags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.ctag{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:8px;background:var(--card-2);border:1px solid var(--line);color:var(--muted)}
+.ctag.slot{color:var(--amber);border-color:var(--amber)}
+.ctag.upi{color:var(--blue);border-color:var(--blue)}
+
+/* ---------- sales summary + trending ---------- */
+.summarygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px}
+.sumcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.sumcard h3{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:8px}
+.sumcard .big{font-family:var(--mono);font-size:26px;font-weight:700;color:#fff}
+.topitem{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0}
+.topitem .n{font-family:var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="demobar">
+  <span class="demotag">Demo controls · writes real data to Firestore</span>
+  <div class="demosp"></div>
+  <button id="rushBtn">Simulate rush</button>
+  <button class="langtog" id="langTog">हिं / EN</button>
+  <button id="resetBtn">Reset</button>
+</div>
+<div id="connBanner" class="connbanner" style="display:none"></div>
+
+<div class="shell" id="shell"></div>
+
+<script type="module">
+/* ============================================================
+   FIREBASE — paste the SAME config used in the customer site
+   here, so both apps point at the same Firestore project.
+   Find it at: Firebase Console → Project settings → General →
+   "Your apps" → the web app → SDK setup and configuration.
+
+   (Loaded with a dynamic import — if the CDN can't be reached,
+   the rest of the page still loads and shows a clear message
+   instead of a blank screen.)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAK7nB3lQff1vSMhPJ0lZboQgYu_2XkFkY",
+  authDomain: "vit-canteen-system-final.firebaseapp.com",
+  projectId: "vit-canteen-system-final",
+  storageBucket: "vit-canteen-system-final.firebasestorage.app",
+  messagingSenderId: "344206632900",
+  appId: "1:344206632900:web:aca780d49060b8023f2691"
+};
+const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_API_KEY";
+let db, fbApp;
+let doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocs, onSnapshot, runTransaction;
+
+async function loadFirebase(){
+  const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const fsMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  ({ doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocs, onSnapshot, runTransaction } = fsMod);
+  fbApp = appMod.initializeApp(firebaseConfig);
+  db = fsMod.getFirestore(fbApp);
+}
+
+/* ============================================================
+   CANTEENS + MENU  (identical to the customer site's data)
+   ============================================================ */
+const CANTEENS=[
+  {id:'mayuri', name:'Mayuri',     cooks:2},
+  {id:'bistro', name:'Bistro',     cooks:2},
+  {id:'dakshin',name:'AB Dakshin', cooks:2},
+];
+const ITEMS=[
+  {id:'m1', c:'mayuri', name:'Chole Bhature',        price:120, prep:10, stock:true },
+  {id:'m2', c:'mayuri', name:'French Fries',         price:90,  prep:5,  stock:false},
+  {id:'m3', c:'mayuri', name:'Momos',                price:110, prep:10, stock:true },
+  {id:'m4', c:'mayuri', name:'Veg Sandwich',         price:130, prep:8,  stock:true },
+  {id:'m5', c:'mayuri', name:'Paneer Kulcha',        price:110, prep:10, stock:true },
+  {id:'m6', c:'mayuri', name:'Wrap',                 price:100, prep:5,  stock:true },
+  {id:'m7', c:'mayuri', name:'Soya Chaap',           price:150, prep:10, stock:true },
+  {id:'m8', c:'mayuri', name:'Paneer Tikka',         price:200, prep:15, stock:true },
+  {id:'m9', c:'mayuri', name:'Pastry',               price:70,  prep:2,  stock:false},
+  {id:'m10',c:'mayuri', name:'Softy',                price:90,  prep:2,  stock:true },
+  {id:'m11',c:'mayuri', name:'Paneer Butter Masala', price:160, prep:10, stock:true },
+  {id:'m12',c:'mayuri', name:'Aaloo Chaat',          price:50,  prep:3,  stock:true },
+  {id:'m13',c:'mayuri', name:'Papdi Chaat',          price:60,  prep:5,  stock:true },
+  {id:'m14',c:'mayuri', name:'Tandoori Roti',        price:15,  prep:2,  stock:true },
+  {id:'b1', c:'bistro', name:'Noodles',              price:120, prep:7,  stock:true },
+  {id:'b2', c:'bistro', name:'Spring Roll',          price:150, prep:8,  stock:true },
+  {id:'b3', c:'bistro', name:'Omelette',             price:60,  prep:10, stock:true },
+  {id:'b4', c:'bistro', name:'Lasagna',              price:150, prep:15, stock:true },
+  {id:'b5', c:'bistro', name:'Oreo Shake',           price:120, prep:10, stock:true },
+  {id:'b6', c:'bistro', name:'Truffle Cake',         price:140, prep:2,  stock:false},
+  {id:'b7', c:'bistro', name:'Burger',               price:90,  prep:5,  stock:true },
+  {id:'b8', c:'bistro', name:'Pasta',                price:150, prep:10, stock:true },
+  {id:'b9', c:'bistro', name:'Soup',                 price:60,  prep:5,  stock:false},
+  {id:'b10',c:'bistro', name:'Brownie',              price:90,  prep:5,  stock:true },
+  {id:'b11',c:'bistro', name:'Chilli Chicken',       price:180, prep:15, stock:true },
+  {id:'b12',c:'bistro', name:'Chicken Tikka',        price:200, prep:15, stock:true },
+  {id:'b13',c:'bistro', name:'Cold Coffee',          price:120, prep:10, stock:true },
+  {id:'b14',c:'bistro', name:'Mocktail',             price:100, prep:10, stock:true },
+  {id:'d1', c:'dakshin',name:'Margherita Pizza',     price:150, prep:15, stock:true },
+  {id:'d2', c:'dakshin',name:'Samosa',               price:20,  prep:2,  stock:true },
+  {id:'d3', c:'dakshin',name:'Tandoori Chicken',     price:260, prep:20, stock:false},
+  {id:'d4', c:'dakshin',name:'Chicken Fried Rice',   price:130, prep:10, stock:true },
+  {id:'d5', c:'dakshin',name:'Garlic Naan',          price:30,  prep:3,  stock:true },
+  {id:'d6', c:'dakshin',name:'Dragon Chicken',       price:180, prep:8,  stock:true },
+  {id:'d7', c:'dakshin',name:'Chicken 65',           price:190, prep:10, stock:false},
+  {id:'d8', c:'dakshin',name:'Masala Dosa',          price:110, prep:7,  stock:true },
+  {id:'d9', c:'dakshin',name:'Uttapam',              price:60,  prep:8,  stock:false},
+  {id:'d10',c:'dakshin',name:'Coffee',               price:25,  prep:5,  stock:true },
+  {id:'d11',c:'dakshin',name:'Hot Dog',              price:60,  prep:2,  stock:true },
+  {id:'d12',c:'dakshin',name:'Wrap',                 price:100, prep:2,  stock:false},
+  {id:'d13',c:'dakshin',name:'Donut',                price:60,  prep:5,  stock:true },
+  {id:'d14',c:'dakshin',name:'Juice',                price:100, prep:5,  stock:false},
+];
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   i18n — small dictionary for the vendor board chrome.
+   ============================================================ */
+const STRINGS={
+  en:{
+    vendorBoard:'Vendor board', autoAccept:'Auto-accept', pauseOrders:'Pause orders',
+    pausedNote:'Orders are paused. Students see this stall as closed and get pointed to the other two.',
+    incoming:'Incoming', preparing:'Preparing', ready:'Ready',
+    noNew:'No new orders yet.', nothingStove:'Nothing on the stove.', nothingCounter:'Nothing at the counter.',
+    acceptOrder:'Accept order', cantTake:"Can't take this", markReady:'✓ Mark as Ready', handedOver:'Handed over',
+    tapStock:'Tap an item to mark it out of stock', why:'Why?', itemRanOut:'Item ran out',
+    tooMuchRush:'Too much rush right now', closing:'Canteen is closing', cancel:'Cancel',
+    todaySales:"Today's sales", ordersToday:'Orders today', revenueToday:'Revenue today', topSellers:'Top sellers',
+    pickupAt:'Pickup', payUpi:'UPI',
+  },
+  hi:{
+    vendorBoard:'Vendor board', autoAccept:'Auto-accept', pauseOrders:'Order roko',
+    pausedNote:'Order roke hue hain. Students ko ye stall band dikhega, aur baaki do dikhaye jayenge.',
+    incoming:'Aaye hue', preparing:'Ban rahe', ready:'Ready',
+    noNew:'Abhi koi naya order nahi.', nothingStove:'Chulhe par kuch nahi.', nothingCounter:'Counter par kuch nahi.',
+    acceptOrder:'Order accept karo', cantTake:'Nahi le sakte', markReady:'✓ Ready mark karo', handedOver:'De diya',
+    tapStock:'Item khatam hone par tap karo', why:'Kyun?', itemRanOut:'Item khatam ho gaya',
+    tooMuchRush:'Bahut rush hai abhi', closing:'Canteen band ho raha hai', cancel:'Cancel',
+    todaySales:'Aaj ki sales', ordersToday:'Aaj ke orders', revenueToday:'Aaj ki revenue', topSellers:'Sabse zyada bikne wale',
+    pickupAt:'Pickup', payUpi:'UPI',
+  }
+};
+let VLANG = localStorage.getItem('canteenLang')||'en';
+const t=k=>STRINGS[VLANG][k]||k;
+
+/* ---- SOUND ALERT (new incoming order) --------------------------- */
+let vAudioCtx;
+function playBeep(){
+  try{
+    vAudioCtx=vAudioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=vAudioCtx.createOscillator(), g=vAudioCtx.createGain();
+    o.type='sine'; o.frequency.value=740;
+    g.gain.setValueAtTime(.001,vAudioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.3,vAudioCtx.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.001,vAudioCtx.currentTime+.5);
+    o.connect(g); g.connect(vAudioCtx.destination);
+    o.start(); o.stop(vAudioCtx.currentTime+.5);
+    // second chime, so it reads as an "alert" rather than a click
+    setTimeout(()=>{
+      const o2=vAudioCtx.createOscillator(), g2=vAudioCtx.createGain();
+      o2.type='sine'; o2.frequency.value=980;
+      g2.gain.setValueAtTime(.001,vAudioCtx.currentTime);
+      g2.gain.exponentialRampToValueAtTime(.3,vAudioCtx.currentTime+.02);
+      g2.gain.exponentialRampToValueAtTime(.001,vAudioCtx.currentTime+.4);
+      o2.connect(g2); g2.connect(vAudioCtx.destination);
+      o2.start(); o2.stop(vAudioCtx.currentTime+.4);
+    },160);
+  }catch(e){}
+}
+
+/* ---- POPULAR ITEMS + DAILY SALES (today only) -------------------- */
+function todaysOrders(cid){
+  const startOfDay=new Date(); startOfDay.setHours(0,0,0,0);
+  return V.orders.filter(o=>o.canteen===cid && o.placedAt>=startOfDay.getTime() && o.state!=='REJECTED');
+}
+function salesSummary(cid){
+  const today=todaysOrders(cid);
+  const revenue=today.reduce((s,o)=>s+o.total,0);
+  const counts={};
+  today.forEach(o=>o.lines.forEach(l=>{ counts[l.id]=(counts[l.id]||0)+l.q; }));
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id,n])=>({item:item(id),n}));
+  return { count:today.length, revenue, top };
+}
+
+/* ============================================================
+   DB LAYER
+   ============================================================ */
+const ordersCol=()=>collection(db,'orders');
+const stockRef=()=>doc(db,'meta','stock');
+const settingsRef=()=>doc(db,'meta','settings');
+const countersRef=()=>doc(db,'meta','counters');
+
+async function ensureMetaDocs(){
+  const stockSnap=await getDoc(stockRef());
+  if(!stockSnap.exists()){
+    const d={}; ITEMS.forEach(i=>d[i.id]=i.stock);
+    await setDoc(stockRef(),d);
+  }
+  const settingsSnap=await getDoc(settingsRef());
+  if(!settingsSnap.exists()){
+    const d={}; CANTEENS.forEach(c=>d[c.id]={autoAccept:false,paused:false});
+    await setDoc(settingsRef(),d);
+  }
+  const counterSnap=await getDoc(countersRef());
+  if(!counterSnap.exists()){
+    const d={}; CANTEENS.forEach(c=>d[c.id]=0);
+    await setDoc(countersRef(),d);
+  }
+}
+
+function setConnBanner(state){
+  const el=document.getElementById('connBanner');
+  if(!el) return;
+  if(state==='live'){ el.style.display='none'; return; }
+  el.style.display='block';
+  el.className='connbanner '+state;
+  el.textContent = state==='unconfigured'
+    ? 'Firebase isn\'t connected yet — paste your project config near the top of the script to go live.'
+    : state==='error'
+    ? 'Could not reach Firestore. Check your config and that Firestore is enabled in test mode.'
+    : 'Connecting to Firestore…';
+}
+
+function startLiveSync(){
+  onSnapshot(ordersCol(),(snap)=>{
+    const prevIds=new Set(V.orders.filter(o=>o.state==='PLACED').map(o=>o.id));
+    V.orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const newIncoming=V.orders.some(o=>o.state==='PLACED' && !prevIds.has(o.id));
+    if(newIncoming && V.hasSeenFirstSnapshot) playBeep();
+    V.hasSeenFirstSnapshot=true;
+    setConnBanner('live'); render();
+  },()=>setConnBanner('error'));
+
+  onSnapshot(stockRef(),(snap)=>{
+    if(snap.exists()) V.stock=snap.data();
+    setConnBanner('live'); render();
+  },()=>setConnBanner('error'));
+
+  onSnapshot(settingsRef(),(snap)=>{
+    if(snap.exists()){
+      const d=snap.data();
+      CANTEENS.forEach(c=>{
+        V.autoAccept[c.id]=!!d[c.id]?.autoAccept;
+        V.paused[c.id]=!!d[c.id]?.paused;
+      });
+    }
+    render();
+  },()=>setConnBanner('error'));
+}
+
+async function placeOrderFirestore(cid,lines,who){
+  const total=lines.reduce((s,l)=>s+item(l.id).price*l.q,0);
+  const auto=V.autoAccept[cid];
+  const newRef=doc(ordersCol());
+  await runTransaction(db,async(tx)=>{
+    const snap=await tx.get(countersRef());
+    const cur=snap.exists()?(snap.data()[cid]||0):0;
+    const next=cur+1;
+    const token='#'+String(next).padStart(3,'0');
+    tx.set(countersRef(),{...(snap.exists()?snap.data():{}),[cid]:next});
+    const base={token,canteen:cid,lines,total,who,placedAt:Date.now(),reason:null};
+    if(auto){
+      const eta=etaFor(cid,lines);
+      tx.set(newRef,{...base,state:'ACCEPTED',acceptedAt:Date.now(),readyAt:null,deliveredAt:null,eta});
+    } else {
+      tx.set(newRef,{...base,state:'PLACED',acceptedAt:null,readyAt:null,deliveredAt:null,eta:null});
+    }
+  });
+  return newRef.id;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let V;
+function freshState(){
+  const stock={}; ITEMS.forEach(i=>stock[i.id]=i.stock);
+  return {
+    vStall:'mayuri',
+    autoAccept:{mayuri:false,bistro:false,dakshin:false},
+    paused:{mayuri:false,bistro:false,dakshin:false},
+    stock, rejectingId:null, orders:[], counters:{mayuri:0,bistro:0,dakshin:0},
+    hasSeenFirstSnapshot:false,
+  };
+}
+V=freshState();
+
+/* ============================================================
+   HELPERS  (same wait-time engine as the customer site)
+   ============================================================ */
+const item=id=>ITEMS.find(i=>i.id===id);
+const canteen=id=>CANTEENS.find(c=>c.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const orderPrep=o=>Math.max(0,...o.lines.map(l=>item(l.id).prep));
+const isImmediate=o=>!o.scheduledFor || o.scheduledFor-Date.now()<20*60000;
+const queueLoad=cid=>V.orders.filter(o=>o.canteen===cid&&o.state==='ACCEPTED'&&isImmediate(o)).reduce((s,o)=>s+orderPrep(o),0);
+const queueWait=cid=>Math.ceil(queueLoad(cid)/canteen(cid).cooks);
+const etaFor=(cid,lines)=>Math.max(1,queueWait(cid)+Math.max(0,...lines.map(l=>item(l.id).prep)));
+const remaining=o=>Math.max(0,o.eta-(Date.now()-o.acceptedAt)/60000);
+function mmss(m){const t=Math.max(0,Math.round(m*60));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function fmtAgo(ts){const s=Math.floor((Date.now()-ts)/1000);return s<60?s+' sec':Math.floor(s/60)+' min';}
+const tok=n=>'#'+String(n).padStart(3,'0');
+
+/* ============================================================
+   ACTIONS  — thin wrappers around Firestore writes.
+   The board redraws itself when the onSnapshot listener above
+   receives the change back — same mechanism for every device.
+   ============================================================ */
+function accept(o){
+  return updateDoc(doc(db,'orders',o.id),{state:'ACCEPTED',acceptedAt:Date.now(),eta:etaFor(o.canteen,o.lines)});
+}
+function reject(o,reason){
+  updateDoc(doc(db,'orders',o.id),{state:'REJECTED',reason});
+  if(reason==='Item ran out'){
+    const patch={}; o.lines.forEach(l=>patch[l.id]=false);
+    updateDoc(stockRef(),patch);
+  }
+  V.rejectingId=null; render();
+}
+function markReady(o){
+  return updateDoc(doc(db,'orders',o.id),{state:'READY',readyAt:Date.now()});
+}
+function markDelivered(o){
+  return updateDoc(doc(db,'orders',o.id),{state:'DELIVERED',deliveredAt:Date.now()});
+}
+async function simulateRush(){
+  const names=['aditya','priya','rohan','sneha','kabir','ananya','vikram','neha','ishaan','tara'];
+  for(let i=0;i<5;i++){
+    const c=CANTEENS[Math.floor(Math.random()*3)];
+    const pool=ITEMS.filter(x=>x.c===c.id&&V.stock[x.id]);
+    if(!pool.length) continue;
+    const lineCount=1+(Math.random()>0.6?1:0);
+    const lines=[];
+    for(let k=0;k<lineCount;k++){
+      const it=pool[Math.floor(Math.random()*pool.length)];
+      const existing=lines.find(l=>l.id===it.id);
+      if(existing) existing.q++; else lines.push({id:it.id,q:1});
+    }
+    const who=names[Math.floor(Math.random()*names.length)];
+    const id=await placeOrderFirestore(c.id,lines,who);
+    if(!V.autoAccept[c.id] && Math.random()>0.4){
+      await updateDoc(doc(db,'orders',id),{state:'ACCEPTED',acceptedAt:Date.now(),eta:etaFor(c.id,lines)});
+    }
+  }
+}
+async function resetFirestore(){
+  const snap=await getDocs(ordersCol());
+  await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));
+  const stock={}; ITEMS.forEach(i=>stock[i.id]=i.stock);
+  await setDoc(stockRef(),stock);
+  const settings={}; CANTEENS.forEach(c=>settings[c.id]={autoAccept:false,paused:false});
+  await setDoc(settingsRef(),settings);
+  const counters={}; CANTEENS.forEach(c=>counters[c.id]=0);
+  await setDoc(countersRef(),counters);
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const shell=document.getElementById('shell');
+
+function orderCard(o,laneClass,actionsHTML){
+  const late=o.state==='PLACED'&&(Date.now()-o.placedAt)>45000;
+  const timeText = o.state==='ACCEPTED' ? mmss(remaining(o))+' left'
+    : fmtAgo(o.state==='READY'?o.readyAt:o.placedAt)+' ago';
+  const tags=[];
+  if(o.scheduledFor) tags.push(`<span class="ctag slot">🕒 ${t('pickupAt')} ${new Date(o.scheduledFor).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span>`);
+  if(o.payMethod==='upi') tags.push(`<span class="ctag upi">💳 ${t('payUpi')}</span>`);
+  return `<div class="card ${laneClass}" id="card-${o.id}">
+    <div class="ctop"><span class="ctok mono">${o.token}</span>
+      <span class="cago ${late?'late':''}" id="time-${o.id}">${timeText}</span></div>
+    <div class="cwho">${esc(o.who)}</div>
+    ${tags.length?`<div class="ctags">${tags.join('')}</div>`:''}
+    <div class="citems">${o.lines.map(l=>`<span class="q">${l.q}×</span>${esc(item(l.id).name)}`).join('<br>')}</div>
+    ${V.rejectingId===o.id?`<div class="reasons"><div class="rl">${t('why')}</div>
+      <button data-reason="Item ran out">${t('itemRanOut')}</button>
+      <button data-reason="Too much rush right now">${t('tooMuchRush')}</button>
+      <button data-reason="Canteen is closing">${t('closing')}</button>
+      <button class="cancel" data-cancel="1">${t('cancel')}</button></div>`:actionsHTML}
+  </div>`;
+}
+
+function render(){
+  const cid=V.vStall, c=canteen(cid);
+  document.documentElement.setAttribute('data-stall',cid);
+
+  const mine=V.orders.filter(o=>o.canteen===cid);
+  const inc=mine.filter(o=>o.state==='PLACED');
+  const prep=mine.filter(o=>o.state==='ACCEPTED');
+  const rdy=mine.filter(o=>o.state==='READY');
+  const sales=salesSummary(cid);
+
+  const d=new Date();
+  const clock=((d.getHours()%12)||12)+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'AM':'PM');
+
+  shell.innerHTML=`
+    <div class="head">
+      <div>
+        <div class="eyebrow">${t('vendorBoard')}</div>
+        <h1><span class="livedot"></span>Kitchen Rail</h1>
+      </div>
+      <div class="ctl">
+        <label class="tog"><span class="tr acc"><input type="checkbox" id="autoTog" ${V.autoAccept[cid]?'checked':''}><span class="tk"></span></span>${t('autoAccept')}</label>
+        <label class="tog"><span class="tr pau"><input type="checkbox" id="pauseTog" ${V.paused[cid]?'checked':''}><span class="tk"></span></span>${t('pauseOrders')}</label>
+        <select class="stallsel" id="stallSel">${CANTEENS.map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${x.name}</option>`).join('')}</select>
+        <span class="clock mono">${clock}</span>
+      </div>
+    </div>
+
+    ${V.paused[cid]?`<div class="pausednote">${t('pausedNote')}</div>`:''}
+
+    <div class="lanes">
+      <div class="lane inc"><h2><span>${t('incoming')}</span><span class="cnt">${inc.length}</span></h2>
+        ${inc.length?inc.map(o=>orderCard(o,'inc',`<button class="bigbtn b-acc" data-accept="${o.id}">${t('acceptOrder')}</button>
+          <button class="b-rej" data-rejectstart="${o.id}">${t('cantTake')}</button>`)).join(''):`<div class="empty">${t('noNew')}</div>`}</div>
+      <div class="lane prep"><h2><span>${t('preparing')}</span><span class="cnt">${prep.length}</span></h2>
+        ${prep.length?prep.map(o=>orderCard(o,'prep',`<button class="bigbtn b-rdy" data-ready="${o.id}">${t('markReady')}</button>`)).join(''):`<div class="empty">${t('nothingStove')}</div>`}</div>
+      <div class="lane rdy"><h2><span>${t('ready')}</span><span class="cnt">${rdy.length}</span></h2>
+        ${rdy.length?rdy.map(o=>orderCard(o,'rdy',`<button class="bigbtn b-dlv" data-deliver="${o.id}">${t('handedOver')}</button>`)).join(''):`<div class="empty">${t('nothingCounter')}</div>`}</div>
+    </div>
+
+    <div class="summarygrid">
+      <div class="sumcard"><h3>${t('ordersToday')}</h3><div class="big mono">${sales.count}</div></div>
+      <div class="sumcard"><h3>${t('revenueToday')}</h3><div class="big mono">₹${sales.revenue}</div></div>
+      <div class="sumcard" style="grid-column:span 2">
+        <h3>${t('topSellers')}</h3>
+        ${sales.top.length?sales.top.map(({item:i,n})=>`<div class="topitem"><span>${esc(i.name)}</span><span class="n">×${n}</span></div>`).join(''):`<div class="topitem"><span class="n">—</span></div>`}
+      </div>
+    </div>
+
+    <div class="stockcard">
+      <h3>${t('tapStock')}</h3>
+      <div class="sgrid">${ITEMS.filter(i=>i.c===cid).map(i=>`<button data-stock="${i.id}" class="${V.stock[i.id]?'':'off'}">${esc(i.name)}</button>`).join('')}</div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener('click',e=>{
+  const tgt=e.target.closest('[data-accept],[data-rejectstart],[data-reason],[data-cancel],[data-ready],[data-deliver],[data-stock],#rushBtn,#resetBtn,#langTog');
+  if(!tgt) return;
+  const d=tgt.dataset;
+  const findOrder=(id)=>V.orders.find(x=>x.id===id);
+  if(d.accept){ const o=findOrder(d.accept); if(o) accept(o); return; }
+  if(d.rejectstart){ V.rejectingId=d.rejectstart; render(); return; }
+  if(d.cancel){ V.rejectingId=null; render(); return; }
+  if(d.reason){ const o=findOrder(V.rejectingId); if(o) reject(o,d.reason); return; }
+  if(d.ready){ const o=findOrder(d.ready); if(o) markReady(o); return; }
+  if(d.deliver){ const o=findOrder(d.deliver); if(o) markDelivered(o); return; }
+  if(d.stock){ updateDoc(stockRef(),{[d.stock]:!V.stock[d.stock]}); return; }
+  if(tgt.id==='rushBtn'){ simulateRush(); return; }
+  if(tgt.id==='resetBtn'){ resetFirestore(); return; }
+  if(tgt.id==='langTog'){
+    VLANG = VLANG==='en' ? 'hi' : 'en';
+    localStorage.setItem('canteenLang', VLANG);
+    render();
+    return;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='stallSel'){ V.vStall=e.target.value; V.rejectingId=null; render(); }
+  if(e.target.id==='autoTog'){ updateDoc(settingsRef(),{[`${V.vStall}.autoAccept`]:e.target.checked}); }
+  if(e.target.id==='pauseTog'){ updateDoc(settingsRef(),{[`${V.vStall}.paused`]:e.target.checked}); }
+});
+
+/* ---------- live ticker: patches only the time text on each card ---------- */
+setInterval(()=>{
+  V.orders.forEach(o=>{
+    if(!['PLACED','ACCEPTED','READY'].includes(o.state)) return;
+    const el=document.getElementById('time-'+o.id);
+    if(!el) return;
+    const late=o.state==='PLACED'&&(Date.now()-o.placedAt)>45000;
+    el.classList.toggle('late',late);
+    el.textContent = o.state==='ACCEPTED' ? mmss(remaining(o))+' left'
+      : fmtAgo(o.state==='READY'?o.readyAt:o.placedAt)+' ago';
+  });
+},1000);
+
+/* ============================================================
+   STARTUP
+   ============================================================ */
+render();
+
+/* ---------- PWA: register the service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+if(CONFIG_IS_PLACEHOLDER){
+  setConnBanner('unconfigured');
+} else {
+  setConnBanner('connecting');
+  loadFirebase().then(ensureMetaDocs).then(startLiveSync).catch((err)=>{ console.error(err); setConnBanner('error'); });
+}
+</script>
+</body>
+</html>
