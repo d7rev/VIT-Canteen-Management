@@ -4,6 +4,12 @@ Order from Mayuri, Bistro or Dakshin, then follow the token from the kitchen que
 
 **Spring Boot 3 · Java · Firebase Cloud Firestore · JavaScript · Progressive Web Apps**
 
+## Live demos on Netlify
+
+[Customer ordering](https://customer-001.netlify.app/) · [Vendor dashboard](https://vendor-001.netlify.app/)
+
+These sites run the earlier Firebase version. Please browse only. Demo controls can change shared order data. To try the Spring Boot version, follow the setup below.
+
 ## Run locally
 
 Use JDK 21, Maven 3.9+ and an internet connection. Run these commands from the project root.
