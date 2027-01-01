@@ -32,7 +32,7 @@ class OrderingTest {
     }
 
     @Test void orderLifecycle() throws Exception {
-        mvc.perform(get("/vendor")).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/vendor").accept("text/html")).andExpect(status().is3xxRedirection());
         mvc.perform(get("/api/vendor/state")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/csrf").session(customer)).andExpect(jsonPath("$.token").isNotEmpty());
         mvc.perform(post("/api/orders").contentType("application/json").content(cart)).andExpect(status().isForbidden());

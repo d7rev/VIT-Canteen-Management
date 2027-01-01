@@ -1,43 +1,40 @@
 # VIT Canteen | Spring Boot
 
-Spring Boot serves both portals, provides the shared menu and calculates checkout totals. Students at VIT Bhopal can order from Mayuri, Bistro or Dakshin, then follow the token from the kitchen queue to pickup. A separate vendor dashboard handles incoming orders, stock changes and daily sales.
+Students at VIT Bhopal can pre-order from Mayuri, Bistro and AB Dakshin, choose a pickup slot and follow their token. Kitchen staff manage stock, pause orders and move tickets from the incoming queue to pickup.
 
-**Spring Boot 3 · Java · Firebase Cloud Firestore · JavaScript · Progressive Web Apps**
+**Java 21 · Spring Boot · PostgreSQL · Spring Data JPA · Spring Security · WebSockets**
 
 ## Run locally
 
-Use JDK 21, Maven 3.9+ and an internet connection. Run these commands from the project root.
+Start with an empty PostgreSQL database owned by the application user. Use JDK 21, Maven 3.9+ and Node 22+ for the frontend checks. Set the following environment variables in your shell or IDE. Keep credentials out of source control.
 
-~~~sh
-mvn clean verify
-mvn spring-boot:run
-~~~
+| Variable | Value |
+| --- | --- |
+| JDBC_DATABASE_URL | Defaults to jdbc:postgresql://localhost:5432/canteen |
+| DB_USER | Defaults to canteen |
+| DB_PASSWORD | Database password |
+| VENDOR_PASSWORD | Strong, unique password for the vendor login |
+| PORT | Defaults to 8080 |
 
-| Portal | Local URL | Features |
-| --- | --- | --- |
-| Customer | http://localhost:8080/ | Search 42 items, schedule pickup, track queue position and rate completed orders |
-| Vendor | http://localhost:8080/vendor | Accept or decline orders, update availability, mark food ready and record pickups |
+Run **mvn spring-boot:run**. Flyway creates the tables and three stalls on startup. The shared [catalogue](src/main/resources/menu.json) supplies the initial availability of 42 items. Each new database starts with an empty queue.
 
-**Before testing orders**, replace the Firebase web configuration in both HTML files with the same test project. The existing configuration connects to live data. Never paste service account credentials into browser code.
+- [Customer ordering](http://localhost:8080/) uses a browser session. Keep the same session to follow and rate an order.
+- [Vendor dashboard](http://localhost:8080/vendor) requires username **vendor** and VENDOR_PASSWORD. Use a separate browser profile to test both roles.
 
-## How an order works
+## Order flow
 
-1. Spring serves both portals and loads the shared catalogue from [menu.json](src/main/resources/menu.json).
-2. Checkout sends item IDs and quantities to Spring. The server checks the stall, rejects invalid or duplicate lines and computes the total in rupees.
-3. A Firestore transaction increments the stall counter and writes the order. Both portals receive status changes through snapshot listeners.
+1. The server checks item IDs, quantities, prices, pickup time, stall availability and stock. A PostgreSQL row lock serializes token allocation per stall.
+2. Staff can accept or reject a placed order. Accepted orders move to ready and then delivered. Only the ordering session can rate a delivered order.
+3. After a transaction commits, a WebSocket message tells both portals to refresh. Clients reconnect after interruption and refresh every 30 seconds as a fallback.
 
-| Endpoint | Request | Response |
-| --- | --- | --- |
-| GET /api/menu | No body | Catalogue with price, prep time and default availability |
-| POST /api/quote | {"canteen":"mayuri","lines":[{"id":"m1","q":2}]} | {"total":240} |
+Customers see shared queue activity without other customers’ names, IDs, tokens or feedback. Payment is at the counter. One vendor login currently manages all three stalls. Sessions and notifications are local to one application instance. A restart ends active sessions but preserves PostgreSQL records.
 
-## Development
+## Verify
 
-- Run **node scripts/check.mjs** with Node 22+ to check menu data, icons, portal scripts and service workers.
-- Run **mvn clean verify** to test HTTP routes and quote validation, then build the executable JAR.
-- Deploy **java -jar target/canteen-1.0.0.jar** behind HTTPS. Static hosting alone cannot serve the Java endpoints.
-- Keep Android signing material outside the repository. Distribute built packages through releases.
+Run **node scripts/check.mjs** for browser syntax and menu checks. Run **mvn clean verify** only with a dedicated test database. Tests create orders and modify stock. [GitHub Actions](.github/workflows/verify.yml) provisions a temporary PostgreSQL 16 database and runs both portals in Chrome.
 
-## Deployment limits
+## Deploy
 
-This is a campus prototype. Firestore holds live availability and order state. Clients can write directly, so pricing checks alone cannot enforce payment or vendor permissions. Before operating with real customers, require authenticated roles, restrict Firestore access and validate orders against live stock in a trusted backend. Counter payment is the default. UPI links are disabled until a payee is configured and do not verify payment.
+Create a dedicated Neon PostgreSQL database and use the JDBC connection string with SSL required. Put the username and password in separate environment variables. Use the [Render blueprint](render.yaml) with the Docker runtime. Render generates VENDOR_PASSWORD. Retrieve it privately from the service environment. Use HTTPS and a single instance. Check **/api/menu**, **/** and **/vendor** after deployment.
+
+The application does not import historical orders or connect to the previous datastore. Deploying a new instance does not shut down older sites.
