@@ -162,18 +162,17 @@ body::before{
 .sumcard .big{font-family:var(--mono);font-size:26px;font-weight:700;color:#fff}
 .topitem{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0}
 .topitem .n{font-family:var(--mono);color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
 
 <div class="demobar">
-  <span class="demotag">Demo controls · writes real data to Firestore</span>
+  <span class="demotag">VIT Bhopal &middot; Kitchen dashboard</span>
   <div class="demosp"></div>
-  <button id="rushBtn">Simulate rush</button>
   <button class="langtog" id="langTog">हिं / EN</button>
-  <button id="resetBtn">Reset</button>
 </div>
-<div id="connBanner" class="connbanner" style="display:none"></div>
+<div id="connBanner" role="status" class="connbanner" style="display:none"></div>
 
 <div class="shell" id="shell"></div>
 
@@ -198,12 +197,12 @@ const firebaseConfig = {
 };
 const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_API_KEY";
 let db, fbApp;
-let doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocs, onSnapshot, runTransaction;
+let doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction;
 
 async function loadFirebase(){
   const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
   const fsMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  ({ doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocs, onSnapshot, runTransaction } = fsMod);
+  ({ doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction } = fsMod);
   fbApp = appMod.initializeApp(firebaseConfig);
   db = fsMod.getFirestore(fbApp);
 }
@@ -216,50 +215,20 @@ const CANTEENS=[
   {id:'bistro', name:'Bistro',     cooks:2},
   {id:'dakshin',name:'AB Dakshin', cooks:2},
 ];
-const ITEMS=[
-  {id:'m1', c:'mayuri', name:'Chole Bhature',        price:120, prep:10, stock:true },
-  {id:'m2', c:'mayuri', name:'French Fries',         price:90,  prep:5,  stock:false},
-  {id:'m3', c:'mayuri', name:'Momos',                price:110, prep:10, stock:true },
-  {id:'m4', c:'mayuri', name:'Veg Sandwich',         price:130, prep:8,  stock:true },
-  {id:'m5', c:'mayuri', name:'Paneer Kulcha',        price:110, prep:10, stock:true },
-  {id:'m6', c:'mayuri', name:'Wrap',                 price:100, prep:5,  stock:true },
-  {id:'m7', c:'mayuri', name:'Soya Chaap',           price:150, prep:10, stock:true },
-  {id:'m8', c:'mayuri', name:'Paneer Tikka',         price:200, prep:15, stock:true },
-  {id:'m9', c:'mayuri', name:'Pastry',               price:70,  prep:2,  stock:false},
-  {id:'m10',c:'mayuri', name:'Softy',                price:90,  prep:2,  stock:true },
-  {id:'m11',c:'mayuri', name:'Paneer Butter Masala', price:160, prep:10, stock:true },
-  {id:'m12',c:'mayuri', name:'Aaloo Chaat',          price:50,  prep:3,  stock:true },
-  {id:'m13',c:'mayuri', name:'Papdi Chaat',          price:60,  prep:5,  stock:true },
-  {id:'m14',c:'mayuri', name:'Tandoori Roti',        price:15,  prep:2,  stock:true },
-  {id:'b1', c:'bistro', name:'Noodles',              price:120, prep:7,  stock:true },
-  {id:'b2', c:'bistro', name:'Spring Roll',          price:150, prep:8,  stock:true },
-  {id:'b3', c:'bistro', name:'Omelette',             price:60,  prep:10, stock:true },
-  {id:'b4', c:'bistro', name:'Lasagna',              price:150, prep:15, stock:true },
-  {id:'b5', c:'bistro', name:'Oreo Shake',           price:120, prep:10, stock:true },
-  {id:'b6', c:'bistro', name:'Truffle Cake',         price:140, prep:2,  stock:false},
-  {id:'b7', c:'bistro', name:'Burger',               price:90,  prep:5,  stock:true },
-  {id:'b8', c:'bistro', name:'Pasta',                price:150, prep:10, stock:true },
-  {id:'b9', c:'bistro', name:'Soup',                 price:60,  prep:5,  stock:false},
-  {id:'b10',c:'bistro', name:'Brownie',              price:90,  prep:5,  stock:true },
-  {id:'b11',c:'bistro', name:'Chilli Chicken',       price:180, prep:15, stock:true },
-  {id:'b12',c:'bistro', name:'Chicken Tikka',        price:200, prep:15, stock:true },
-  {id:'b13',c:'bistro', name:'Cold Coffee',          price:120, prep:10, stock:true },
-  {id:'b14',c:'bistro', name:'Mocktail',             price:100, prep:10, stock:true },
-  {id:'d1', c:'dakshin',name:'Margherita Pizza',     price:150, prep:15, stock:true },
-  {id:'d2', c:'dakshin',name:'Samosa',               price:20,  prep:2,  stock:true },
-  {id:'d3', c:'dakshin',name:'Tandoori Chicken',     price:260, prep:20, stock:false},
-  {id:'d4', c:'dakshin',name:'Chicken Fried Rice',   price:130, prep:10, stock:true },
-  {id:'d5', c:'dakshin',name:'Garlic Naan',          price:30,  prep:3,  stock:true },
-  {id:'d6', c:'dakshin',name:'Dragon Chicken',       price:180, prep:8,  stock:true },
-  {id:'d7', c:'dakshin',name:'Chicken 65',           price:190, prep:10, stock:false},
-  {id:'d8', c:'dakshin',name:'Masala Dosa',          price:110, prep:7,  stock:true },
-  {id:'d9', c:'dakshin',name:'Uttapam',              price:60,  prep:8,  stock:false},
-  {id:'d10',c:'dakshin',name:'Coffee',               price:25,  prep:5,  stock:true },
-  {id:'d11',c:'dakshin',name:'Hot Dog',              price:60,  prep:2,  stock:true },
-  {id:'d12',c:'dakshin',name:'Wrap',                 price:100, prep:2,  stock:false},
-  {id:'d13',c:'dakshin',name:'Donut',                price:60,  prep:5,  stock:true },
-  {id:'d14',c:'dakshin',name:'Juice',                price:100, prep:5,  stock:false},
-];
+async function loadMenu(){
+  try {
+    const response = await fetch('../api/menu', {signal: AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error('Menu unavailable');
+    const menu = await response.json();
+    if (!Array.isArray(menu) || !menu.length) throw new Error('Invalid menu');
+    return menu;
+  } catch (error) {
+    document.body.innerHTML = '<main role="alert" style="padding:3rem"><h1>Menu unavailable</h1><p>Check your connection and try again.</p><button type="button">Retry</button></main>';
+    document.querySelector('main button').onclick = () => location.reload();
+    throw error;
+  }
+}
+const ITEMS = await loadMenu();
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================================================
@@ -397,26 +366,6 @@ function startLiveSync(){
   },()=>setConnBanner('error'));
 }
 
-async function placeOrderFirestore(cid,lines,who){
-  const total=lines.reduce((s,l)=>s+item(l.id).price*l.q,0);
-  const auto=V.autoAccept[cid];
-  const newRef=doc(ordersCol());
-  await runTransaction(db,async(tx)=>{
-    const snap=await tx.get(countersRef());
-    const cur=snap.exists()?(snap.data()[cid]||0):0;
-    const next=cur+1;
-    const token='#'+String(next).padStart(3,'0');
-    tx.set(countersRef(),{...(snap.exists()?snap.data():{}),[cid]:next});
-    const base={token,canteen:cid,lines,total,who,placedAt:Date.now(),reason:null};
-    if(auto){
-      const eta=etaFor(cid,lines);
-      tx.set(newRef,{...base,state:'ACCEPTED',acceptedAt:Date.now(),readyAt:null,deliveredAt:null,eta});
-    } else {
-      tx.set(newRef,{...base,state:'PLACED',acceptedAt:null,readyAt:null,deliveredAt:null,eta:null});
-    }
-  });
-  return newRef.id;
-}
 
 /* ============================================================
    STATE
@@ -471,36 +420,6 @@ function markReady(o){
 }
 function markDelivered(o){
   return updateDoc(doc(db,'orders',o.id),{state:'DELIVERED',deliveredAt:Date.now()});
-}
-async function simulateRush(){
-  const names=['aditya','priya','rohan','sneha','kabir','ananya','vikram','neha','ishaan','tara'];
-  for(let i=0;i<5;i++){
-    const c=CANTEENS[Math.floor(Math.random()*3)];
-    const pool=ITEMS.filter(x=>x.c===c.id&&V.stock[x.id]);
-    if(!pool.length) continue;
-    const lineCount=1+(Math.random()>0.6?1:0);
-    const lines=[];
-    for(let k=0;k<lineCount;k++){
-      const it=pool[Math.floor(Math.random()*pool.length)];
-      const existing=lines.find(l=>l.id===it.id);
-      if(existing) existing.q++; else lines.push({id:it.id,q:1});
-    }
-    const who=names[Math.floor(Math.random()*names.length)];
-    const id=await placeOrderFirestore(c.id,lines,who);
-    if(!V.autoAccept[c.id] && Math.random()>0.4){
-      await updateDoc(doc(db,'orders',id),{state:'ACCEPTED',acceptedAt:Date.now(),eta:etaFor(c.id,lines)});
-    }
-  }
-}
-async function resetFirestore(){
-  const snap=await getDocs(ordersCol());
-  await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));
-  const stock={}; ITEMS.forEach(i=>stock[i.id]=i.stock);
-  await setDoc(stockRef(),stock);
-  const settings={}; CANTEENS.forEach(c=>settings[c.id]={autoAccept:false,paused:false});
-  await setDoc(settingsRef(),settings);
-  const counters={}; CANTEENS.forEach(c=>counters[c.id]=0);
-  await setDoc(countersRef(),counters);
 }
 
 /* ============================================================
@@ -588,7 +507,7 @@ function render(){
    EVENTS
    ============================================================ */
 document.addEventListener('click',e=>{
-  const tgt=e.target.closest('[data-accept],[data-rejectstart],[data-reason],[data-cancel],[data-ready],[data-deliver],[data-stock],#rushBtn,#resetBtn,#langTog');
+  const tgt=e.target.closest('[data-accept],[data-rejectstart],[data-reason],[data-cancel],[data-ready],[data-deliver],[data-stock],#langTog');
   if(!tgt) return;
   const d=tgt.dataset;
   const findOrder=(id)=>V.orders.find(x=>x.id===id);
@@ -599,8 +518,6 @@ document.addEventListener('click',e=>{
   if(d.ready){ const o=findOrder(d.ready); if(o) markReady(o); return; }
   if(d.deliver){ const o=findOrder(d.deliver); if(o) markDelivered(o); return; }
   if(d.stock){ updateDoc(stockRef(),{[d.stock]:!V.stock[d.stock]}); return; }
-  if(tgt.id==='rushBtn'){ simulateRush(); return; }
-  if(tgt.id==='resetBtn'){ resetFirestore(); return; }
   if(tgt.id==='langTog'){
     VLANG = VLANG==='en' ? 'hi' : 'en';
     localStorage.setItem('canteenLang', VLANG);
@@ -634,7 +551,7 @@ render();
 
 /* ---------- PWA: register the service worker ---------- */
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 if(CONFIG_IS_PLACEHOLDER){
   setConnBanner('unconfigured');

@@ -1,0 +1,422 @@
+[
+  {
+    "id": "m1",
+    "c": "mayuri",
+    "name": "Chole Bhature",
+    "price": 120,
+    "prep": 10,
+    "stock": true,
+    "cat": "Main course",
+    "diet": "veg"
+  },
+  {
+    "id": "m2",
+    "c": "mayuri",
+    "name": "French Fries",
+    "price": 90,
+    "prep": 5,
+    "stock": false,
+    "cat": "Snacks",
+    "diet": "veg"
+  },
+  {
+    "id": "m3",
+    "c": "mayuri",
+    "name": "Momos",
+    "price": 110,
+    "prep": 10,
+    "stock": true,
+    "cat": "Snacks",
+    "diet": "veg"
+  },
+  {
+    "id": "m4",
+    "c": "mayuri",
+    "name": "Veg Sandwich",
+    "price": 130,
+    "prep": 8,
+    "stock": true,
+    "cat": "Snacks",
+    "diet": "veg"
+  },
+  {
+    "id": "m5",
+    "c": "mayuri",
+    "name": "Paneer Kulcha",
+    "price": 110,
+    "prep": 10,
+    "stock": true,
+    "cat": "Main course",
+    "diet": "veg"
+  },
+  {
+    "id": "m6",
+    "c": "mayuri",
+    "name": "Wrap",
+    "price": 100,
+    "prep": 5,
+    "stock": true,
+    "cat": "Snacks",
+    "diet": "veg"
+  },
+  {
+    "id": "m7",
+    "c": "mayuri",
+    "name": "Soya Chaap",
+    "price": 150,
+    "prep": 10,
+    "stock": true,
+    "cat": "Main course",
+    "diet": "veg"
+  },
+  {
+    "id": "m8",
+    "c": "mayuri",
+    "name": "Paneer Tikka",
+    "price": 200,
+    "prep": 15,
+    "stock": true,
+    "cat": "Main course",
+    "diet": "veg"
+  },
+  {
+    "id": "m9",
+    "c": "mayuri",
+    "name": "Pastry",
+    "price": 70,
+    "prep": 2,
+    "stock": false,
+    "cat": "Desserts",
+    "diet": "egg"
+  },
+  {
+    "id": "m10",
+    "c": "mayuri",
+    "name": "Softy",
+    "price": 90,
+    "prep": 2,
+    "stock": true,
+    "cat": "Desserts",
+    "diet": "veg"
+  },
+  {
+    "id": "m11",
+    "c": "mayuri",
+    "name": "Paneer Butter Masala",
+    "price": 160,
+    "prep": 10,
+    "stock": true,
+    "cat": "Main course",
+    "diet": "veg"
+  },
+  {
+    "id": "m12",
+    "c": "mayuri",
+    "name": "Aaloo Chaat",
+    "price": 50,
+    "prep": 3,
+    "stock": true,
+    "cat": "Chaat",
+    "diet": "veg"
+  },
+  {
+    "id": "m13",
+    "c": "mayuri",
+    "name": "Papdi Chaat",
+    "price": 60,
+    "prep": 5,
+    "stock": true,
+    "cat": "Chaat",
+    "diet": "veg"
+  },
+  {
+    "id": "m14",
+    "c": "mayuri",
+    "name": "Tandoori Roti",
+    "price": 15,
+    "prep": 2,
+    "stock": true,
+    "cat": "Breads",
+    "diet": "veg"
+  },
+  {
+    "id": "b1",
+    "c": "bistro",
+    "name": "Noodles",
+    "price": 120,
+    "prep": 7,
+    "stock": true,
+    "cat": "Chinese",
+    "diet": "veg"
+  },
+  {
+    "id": "b2",
+    "c": "bistro",
+    "name": "Spring Roll",
+    "price": 150,
+    "prep": 8,
+    "stock": true,
+    "cat": "Chinese",
+    "diet": "veg"
+  },
+  {
+    "id": "b3",
+    "c": "bistro",
+    "name": "Omelette",
+    "price": 60,
+    "prep": 10,
+    "stock": true,
+    "cat": "Breakfast",
+    "diet": "egg"
+  },
+  {
+    "id": "b4",
+    "c": "bistro",
+    "name": "Lasagna",
+    "price": 150,
+    "prep": 15,
+    "stock": true,
+    "cat": "Continental",
+    "diet": "veg"
+  },
+  {
+    "id": "b5",
+    "c": "bistro",
+    "name": "Oreo Shake",
+    "price": 120,
+    "prep": 10,
+    "stock": true,
+    "cat": "Beverages",
+    "diet": "veg"
+  },
+  {
+    "id": "b6",
+    "c": "bistro",
+    "name": "Truffle Cake",
+    "price": 140,
+    "prep": 2,
+    "stock": false,
+    "cat": "Desserts",
+    "diet": "egg"
+  },
+  {
+    "id": "b7",
+    "c": "bistro",
+    "name": "Burger",
+    "price": 90,
+    "prep": 5,
+    "stock": true,
+    "cat": "Fast food",
+    "diet": "veg"
+  },
+  {
+    "id": "b8",
+    "c": "bistro",
+    "name": "Pasta",
+    "price": 150,
+    "prep": 10,
+    "stock": true,
+    "cat": "Continental",
+    "diet": "veg"
+  },
+  {
+    "id": "b9",
+    "c": "bistro",
+    "name": "Soup",
+    "price": 60,
+    "prep": 5,
+    "stock": false,
+    "cat": "Continental",
+    "diet": "veg"
+  },
+  {
+    "id": "b10",
+    "c": "bistro",
+    "name": "Brownie",
+    "price": 90,
+    "prep": 5,
+    "stock": true,
+    "cat": "Desserts",
+    "diet": "egg"
+  },
+  {
+    "id": "b11",
+    "c": "bistro",
+    "name": "Chilli Chicken",
+    "price": 180,
+    "prep": 15,
+    "stock": true,
+    "cat": "Chinese",
+    "diet": "non"
+  },
+  {
+    "id": "b12",
+    "c": "bistro",
+    "name": "Chicken Tikka",
+    "price": 200,
+    "prep": 15,
+    "stock": true,
+    "cat": "Tandoor",
+    "diet": "non"
+  },
+  {
+    "id": "b13",
+    "c": "bistro",
+    "name": "Cold Coffee",
+    "price": 120,
+    "prep": 10,
+    "stock": true,
+    "cat": "Beverages",
+    "diet": "veg"
+  },
+  {
+    "id": "b14",
+    "c": "bistro",
+    "name": "Mocktail",
+    "price": 100,
+    "prep": 10,
+    "stock": true,
+    "cat": "Beverages",
+    "diet": "veg"
+  },
+  {
+    "id": "d1",
+    "c": "dakshin",
+    "name": "Margherita Pizza",
+    "price": 150,
+    "prep": 15,
+    "stock": true,
+    "cat": "Fast food",
+    "diet": "veg"
+  },
+  {
+    "id": "d2",
+    "c": "dakshin",
+    "name": "Samosa",
+    "price": 20,
+    "prep": 2,
+    "stock": true,
+    "cat": "Snacks",
+    "diet": "veg"
+  },
+  {
+    "id": "d3",
+    "c": "dakshin",
+    "name": "Tandoori Chicken",
+    "price": 260,
+    "prep": 20,
+    "stock": false,
+    "cat": "Tandoor",
+    "diet": "non"
+  },
+  {
+    "id": "d4",
+    "c": "dakshin",
+    "name": "Chicken Fried Rice",
+    "price": 130,
+    "prep": 10,
+    "stock": true,
+    "cat": "Rice & noodles",
+    "diet": "non"
+  },
+  {
+    "id": "d5",
+    "c": "dakshin",
+    "name": "Garlic Naan",
+    "price": 30,
+    "prep": 3,
+    "stock": true,
+    "cat": "Breads",
+    "diet": "veg"
+  },
+  {
+    "id": "d6",
+    "c": "dakshin",
+    "name": "Dragon Chicken",
+    "price": 180,
+    "prep": 8,
+    "stock": true,
+    "cat": "Tandoor",
+    "diet": "non"
+  },
+  {
+    "id": "d7",
+    "c": "dakshin",
+    "name": "Chicken 65",
+    "price": 190,
+    "prep": 10,
+    "stock": false,
+    "cat": "Tandoor",
+    "diet": "non"
+  },
+  {
+    "id": "d8",
+    "c": "dakshin",
+    "name": "Masala Dosa",
+    "price": 110,
+    "prep": 7,
+    "stock": true,
+    "cat": "South Indian",
+    "diet": "veg"
+  },
+  {
+    "id": "d9",
+    "c": "dakshin",
+    "name": "Uttapam",
+    "price": 60,
+    "prep": 8,
+    "stock": false,
+    "cat": "South Indian",
+    "diet": "veg"
+  },
+  {
+    "id": "d10",
+    "c": "dakshin",
+    "name": "Coffee",
+    "price": 25,
+    "prep": 5,
+    "stock": true,
+    "cat": "Beverages",
+    "diet": "veg"
+  },
+  {
+    "id": "d11",
+    "c": "dakshin",
+    "name": "Hot Dog",
+    "price": 60,
+    "prep": 2,
+    "stock": true,
+    "cat": "Fast food",
+    "diet": "non"
+  },
+  {
+    "id": "d12",
+    "c": "dakshin",
+    "name": "Wrap",
+    "price": 100,
+    "prep": 2,
+    "stock": false,
+    "cat": "Fast food",
+    "diet": "veg"
+  },
+  {
+    "id": "d13",
+    "c": "dakshin",
+    "name": "Donut",
+    "price": 60,
+    "prep": 5,
+    "stock": true,
+    "cat": "Desserts",
+    "diet": "egg"
+  },
+  {
+    "id": "d14",
+    "c": "dakshin",
+    "name": "Juice",
+    "price": 100,
+    "prep": 5,
+    "stock": false,
+    "cat": "Beverages",
+    "diet": "veg"
+  }
+]

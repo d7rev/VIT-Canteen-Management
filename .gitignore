@@ -1,0 +1,16 @@
+target/
+*.keystore
+*.jks
+*.p12
+*.pem
+*.apk
+*.aab
+signing-key-info.txt
+.env*
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
