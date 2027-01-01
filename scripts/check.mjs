@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const read = path => readFileSync(path, "utf8");
+execFileSync(process.execPath, ["--check", "--input-type=module"], { input: read("src/main/resources/static/live.js") });
 const menu = JSON.parse(read("src/main/resources/menu.json"));
 assert.equal(new Set(menu.map(x => x.id)).size, menu.length);
 assert.deepEqual([...new Set(menu.map(x => x.c))].sort(), ["bistro", "dakshin", "mayuri"]);
@@ -17,7 +18,8 @@ for (const dir of ["customer-app", "Vendor app"]) {
   const js = html.split('<script type="module">')[1].split("</script>")[0];
   assert.match(js, /const tgt=e.target.closest/);
   assert.match(js, /api\/menu/);
-  assert.doesNotMatch(js, /deleteDoc|resetFirestore|simulateRush|canteen@upi/);
+  assert.match(js, /subscribe\('/);
+  assert.match(js, /from '\/live\.js'/);
   execFileSync(process.execPath, ["--check", "--input-type=module"], { input: js });
   execFileSync(process.execPath, ["--check", dir + "/sw.js"]);
   console.log(dir, "passed");

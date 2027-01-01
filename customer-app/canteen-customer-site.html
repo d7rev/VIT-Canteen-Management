@@ -487,36 +487,7 @@ button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offs
 <div id="reveal"></div>
 
 <script type="module">
-/* ============================================================
-   FIREBASE — paste your project's config below.
-   Find it at: Firebase Console → Project settings → General →
-   "Your apps" → the web app → SDK setup and configuration.
-   The SAME config must be pasted into the vendor app file too,
-   so both point at the same project and can see each other.
-
-   (Loaded with a dynamic import — if the CDN can't be reached,
-   the rest of the page still loads and shows a clear message
-   instead of a blank screen.)
-   ============================================================ */
-const firebaseConfig = {
-  apiKey: "AIzaSyAK7nB3lQff1vSMhPJ0lZboQgYu_2XkFkY",
-  authDomain: "vit-canteen-system-final.firebaseapp.com",
-  projectId: "vit-canteen-system-final",
-  storageBucket: "vit-canteen-system-final.firebasestorage.app",
-  messagingSenderId: "344206632900",
-  appId: "1:344206632900:web:aca780d49060b8023f2691"
-};
-const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_API_KEY";
-let db, fbApp;
-let doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction;
-
-async function loadFirebase(){
-  const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const fsMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  ({ doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction } = fsMod);
-  fbApp = appMod.initializeApp(firebaseConfig);
-  db = fsMod.getFirestore(fbApp);
-}
+import {post,subscribe} from '/live.js';
 
 const CANTEENS=[
   {id:'mayuri', name:'Mayuri',  swatch:'sw-mayuri',  cooks:2, tag:'Chaat, paneer & everyday favourites', accent:'#F2941C'},
@@ -628,91 +599,21 @@ const STRINGS={
 };
 const t=k=>STRINGS[S?.lang||'en'][k]||k;
 
-/* ============================================================
-   DB LAYER — every read/write to Firestore goes through here.
-   Everything else in the file just treats S.orders / S.stock /
-   S.settings as plain local data, same as before Firebase.
-   ============================================================ */
-const ordersCol=()=>collection(db,'orders');
-const stockRef=()=>doc(db,'meta','stock');
-const settingsRef=()=>doc(db,'meta','settings');
-const countersRef=()=>doc(db,'meta','counters');
-
-async function ensureMetaDocs(){
-  const stockSnap=await getDoc(stockRef());
-  if(!stockSnap.exists()){
-    const d={}; ITEMS.forEach(i=>d[i.id]=i.stock);
-    await setDoc(stockRef(),d);
-  }
-  const settingsSnap=await getDoc(settingsRef());
-  if(!settingsSnap.exists()){
-    const d={}; CANTEENS.forEach(c=>d[c.id]={autoAccept:false,paused:false});
-    await setDoc(settingsRef(),d);
-  }
-  const counterSnap=await getDoc(countersRef());
-  if(!counterSnap.exists()){
-    const d={}; CANTEENS.forEach(c=>d[c.id]=0);
-    await setDoc(countersRef(),d);
-  }
+async function placeOrder(cid,lines,who,payMethod,scheduledFor){
+  const expectedTotal=lines.reduce((sum,line)=>sum+item(line.id).price*line.q,0);
+  const order=await post('orders',{canteen:cid,lines,who,scheduledFor,expectedTotal});
+  const {id,token,total,placedAt}=order;
+  saveHistoryEntry({id,token,canteen:cid,lines,total,placedAt});
+  S.orders=S.orders.filter(o=>o.id!==id).concat(order);
+  refresh();
+  return {orderId:id,total};
 }
 
-async function placeOrderFirestore(cid,lines,who,payMethod,scheduledFor){
-  const response = await fetch('../api/quote', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({canteen:cid, lines})
-  });
-  if (!response.ok) throw new Error('Cart validation failed');
-  const {total} = await response.json();
-  if (total !== lines.reduce((s,l)=>s+item(l.id).price*l.q,0))
-    throw new Error('Prices changed. Reload the menu.');
-  const auto=S.settings[cid]?.autoAccept;
-  const newRef=doc(ordersCol());
-  let token;
-  await runTransaction(db,async(tx)=>{
-    const snap=await tx.get(countersRef());
-    const cur=snap.exists()?(snap.data()[cid]||0):0;
-    const next=cur+1;
-    token='#'+String(next).padStart(3,'0');
-    tx.set(countersRef(),{...(snap.exists()?snap.data():{}),[cid]:next});
-    const base={token,canteen:cid,lines,total,who,placedAt:Date.now(),reason:null,
-      payMethod:payMethod||'counter', scheduledFor:scheduledFor||null, rating:null, feedback:null};
-    if(auto){
-      const eta=etaFor(cid,lines);
-      tx.set(newRef,{...base,state:'ACCEPTED',acceptedAt:Date.now(),readyAt:null,deliveredAt:null,eta});
-    } else {
-      tx.set(newRef,{...base,state:'PLACED',acceptedAt:null,readyAt:null,deliveredAt:null,eta:null});
-    }
-  });
-  saveHistoryEntry({id:newRef.id,token,canteen:cid,lines,total,placedAt:Date.now()});
-  return {orderId:newRef.id,total};
-}
-
-function rateOrderFirestore(o,stars,feedback){
-  return updateDoc(doc(db,'orders',o.id),{rating:stars,feedback:feedback||''});
-}
-
-
-
-/* ---------- connection status banner ---------- */
-function setConnBanner(state){ // 'connecting' | 'live' | 'error' | 'unconfigured'
-  const el=document.getElementById('connBanner');
-  if(!el) return;
-  if(state==='live'){ el.style.display='none'; return; }
-  el.style.display='block';
-  el.className='connbanner '+state;
-  el.textContent = state==='unconfigured'
-    ? 'Firebase isn\'t connected yet — paste your project config near the top of the script to go live.'
-    : state==='error'
-    ? 'Could not reach Firestore. Check your config and that Firestore is enabled in test mode.'
-    : 'Connecting to Firestore…';
-}
-
-function startLiveSync(){
-  onSnapshot(ordersCol(),(snap)=>{
-    const prevMineState = S.myOrderId ? S.orders.find(o=>o.id===S.myOrderId)?.state : null;
-    S.orders = snap.docs.map(d=>({id:d.id,...d.data()}));
-    setConnBanner('live');
+function applyState(data){
+  S.stock=data.stock;
+  S.settings=data.settings;
+  const prevMineState=myOrder()?.state;
+  S.orders=data.orders;
     const mine = S.myOrderId ? S.orders.find(o=>o.id===S.myOrderId) : null;
     if(mine && mine.state==='READY' && prevMineState!=='READY'){
       fireConfetti();
@@ -721,20 +622,6 @@ function startLiveSync(){
       notify('Order accepted', `Cooking now — ready in about ${mine.eta} min.`);
     }
     render();
-  },()=>setConnBanner('error'));
-
-  onSnapshot(stockRef(),(snap)=>{
-    if(snap.exists()) S.stock=snap.data();
-    setConnBanner('live'); render();
-  },()=>setConnBanner('error'));
-
-  onSnapshot(settingsRef(),(snap)=>{
-    if(snap.exists()){
-      const d=snap.data();
-      CANTEENS.forEach(c=>{ S.settings[c.id]=d[c.id]||{autoAccept:false,paused:false}; });
-    }
-    render();
-  },()=>setConnBanner('error'));
 }
 
 /* ============================================================
@@ -792,7 +679,7 @@ function busyLevel(cid){ const w=queueWait(cid); return w<5?'free':w<12?'mod':'b
 const cartLines=()=>Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({id,q}));
 const cartTotal=()=>cartLines().reduce((s,l)=>s+item(l.id).price*l.q,0);
 const cartCount=()=>cartLines().reduce((s,l)=>s+l.q,0);
-const myOrder=()=>S.orders.find(o=>o.id===S.myOrderId);
+const myOrder=()=>S.myOrderId && S.orders.find(o=>o.id===S.myOrderId);
 function fmtAgo(ts){const s=Math.floor((Date.now()-ts)/1000);return s<60?s+' sec':Math.floor(s/60)+' min';}
 const remaining=o=>Math.max(0,o.eta-(Date.now()-o.acceptedAt)/60000);
 function mmss(m){const t=Math.max(0,Math.round(m*60));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
@@ -848,12 +735,6 @@ function searchAllItems(q){
     })
     .slice(0,10);
 }
-
-/* ============================================================
-   ACTIONS  — thin wrappers that just call the DB layer.
-   The UI updates itself when the onSnapshot listener above
-   receives the change back, not from these functions directly.
-   ============================================================ */
 
 /* ============================================================
    REVEAL TRANSITION  (tap a stall -> its colour washes the screen)
@@ -1275,7 +1156,6 @@ function render(){
   root.innerHTML=html;
   setupCarousel();
 
-
   if(focus){const el=document.getElementById(focus);
     if(el&&el.tagName==='INPUT'){el.focus();try{el.setSelectionRange(sel,sel);}catch(e){}}}
 
@@ -1428,7 +1308,7 @@ document.addEventListener('click',e=>{
     const chosen=Number(document.getElementById('starRow')?.dataset.chosen||0);
     if(!chosen) return;
     const fb=document.getElementById('feedbackTxt')?.value||'';
-    rateOrderFirestore(o,chosen,fb);
+    post('orders/'+o.id+'/rating',{rating:chosen,feedback:fb}).then(refresh).catch(err=>alert(err.message));
     return;
   }
   if(tgt.id==='notifyBtn'){ requestNotify(); return; }
@@ -1454,7 +1334,7 @@ document.addEventListener('click',e=>{
     if(btn) btn.innerHTML=`<span class="spin"></span> ${t('placing')}`;
     const cid=S.stall, who=S.name.trim()||'Guest';
     const payMethod=S.payMethod, scheduledFor=S.pickupMode==='slot'?S.pickupSlot:null;
-    placeOrderFirestore(cid,lines,who,payMethod,scheduledFor).then(({orderId,total})=>{
+    placeOrder(cid,lines,who,payMethod,scheduledFor).then(({orderId,total})=>{
       S.placing='done';
       const btn2=document.getElementById('placeBtn');
       if(btn2) btn2.innerHTML=`<span class="checkwrap"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span> ${t('placed')}`;
@@ -1509,15 +1389,8 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
-if(CONFIG_IS_PLACEHOLDER){
-  setConnBanner('unconfigured');
-} else {
-  setConnBanner('connecting');
-  loadFirebase()
-    .then(ensureMetaDocs)
-    .then(startLiveSync)
-    .catch((err)=>{ console.error(err); setConnBanner('error'); });
-}
+const refresh = subscribe('state', applyState);
+
 </script>
 </body>
 </html>

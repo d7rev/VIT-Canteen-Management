@@ -1,12 +1,8 @@
-/* ============================================================
-   Service worker â€” makes the vendor board installable.
-   Does NOT touch Firebase/Firestore traffic (different origin) â€”
-   live order sync always goes straight to the network.
-   ============================================================ */
-const CACHE = 'kitchenrail-shell-v2';
+const CACHE = 'kitchenrail-shell-v3';
 const SHELL = [
   '../api/menu',
-  './canteen-vendor-app.html',
+  '../live.js',
+
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -28,10 +24,11 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
+  if (!SHELL.some(path => new URL(path,self.location.href).href === url.href)) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (!res.ok) return res;
+        if (!res.ok || res.redirected) return res;
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;

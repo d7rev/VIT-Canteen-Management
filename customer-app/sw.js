@@ -1,12 +1,7 @@
-/* ============================================================
-   Service worker â€” makes the PWA installable and gives it a
-   basic offline fallback for the app shell itself.
-   It deliberately does NOT touch Firebase/Firestore traffic
-   (different origin) â€” orders always go straight to the network.
-   ============================================================ */
-const CACHE = 'canteen-shell-v2';
+const CACHE = 'canteen-shell-v3';
 const SHELL = [
   '../api/menu',
+  '../live.js',
   './canteen-customer-site.html',
   './manifest.json',
   './icon-192.png',
@@ -28,13 +23,13 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   // Only manage same-origin GET requests for the shell itself.
-  // Firestore/Firebase calls (different origin) pass straight through, untouched.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
+  if (!SHELL.some(path => new URL(path,self.location.href).href === url.href)) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (!res.ok) return res;
+        if (!res.ok || res.redirected) return res;
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;

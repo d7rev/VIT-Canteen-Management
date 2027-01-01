@@ -169,6 +169,7 @@ button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offs
 
 <div class="demobar">
   <span class="demotag">VIT Bhopal &middot; Kitchen dashboard</span>
+  <a href='/logout' style='color:inherit'>Sign out</a>
   <div class="demosp"></div>
   <button class="langtog" id="langTog">हिं / EN</button>
 </div>
@@ -177,35 +178,7 @@ button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offs
 <div class="shell" id="shell"></div>
 
 <script type="module">
-/* ============================================================
-   FIREBASE — paste the SAME config used in the customer site
-   here, so both apps point at the same Firestore project.
-   Find it at: Firebase Console → Project settings → General →
-   "Your apps" → the web app → SDK setup and configuration.
-
-   (Loaded with a dynamic import — if the CDN can't be reached,
-   the rest of the page still loads and shows a clear message
-   instead of a blank screen.)
-   ============================================================ */
-const firebaseConfig = {
-  apiKey: "AIzaSyAK7nB3lQff1vSMhPJ0lZboQgYu_2XkFkY",
-  authDomain: "vit-canteen-system-final.firebaseapp.com",
-  projectId: "vit-canteen-system-final",
-  storageBucket: "vit-canteen-system-final.firebasestorage.app",
-  messagingSenderId: "344206632900",
-  appId: "1:344206632900:web:aca780d49060b8023f2691"
-};
-const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "YOUR_API_KEY";
-let db, fbApp;
-let doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction;
-
-async function loadFirebase(){
-  const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const fsMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  ({ doc, collection, setDoc, updateDoc, getDoc, onSnapshot, runTransaction } = fsMod);
-  fbApp = appMod.initializeApp(firebaseConfig);
-  db = fsMod.getFirestore(fbApp);
-}
+import {post,subscribe} from '/live.js';
 
 /* ============================================================
    CANTEENS + MENU  (identical to the customer site's data)
@@ -300,72 +273,18 @@ function salesSummary(cid){
   return { count:today.length, revenue, top };
 }
 
-/* ============================================================
-   DB LAYER
-   ============================================================ */
-const ordersCol=()=>collection(db,'orders');
-const stockRef=()=>doc(db,'meta','stock');
-const settingsRef=()=>doc(db,'meta','settings');
-const countersRef=()=>doc(db,'meta','counters');
-
-async function ensureMetaDocs(){
-  const stockSnap=await getDoc(stockRef());
-  if(!stockSnap.exists()){
-    const d={}; ITEMS.forEach(i=>d[i.id]=i.stock);
-    await setDoc(stockRef(),d);
+function applyState(data){
+  const prevIds=new Set(V.orders.filter(o=>o.state==='PLACED').map(o=>o.id));
+  V.orders=data.orders;
+  V.stock=data.stock;
+  for(const [id,settings] of Object.entries(data.settings)){
+    V.autoAccept[id]=settings.autoAccept;
+    V.paused[id]=settings.paused;
   }
-  const settingsSnap=await getDoc(settingsRef());
-  if(!settingsSnap.exists()){
-    const d={}; CANTEENS.forEach(c=>d[c.id]={autoAccept:false,paused:false});
-    await setDoc(settingsRef(),d);
-  }
-  const counterSnap=await getDoc(countersRef());
-  if(!counterSnap.exists()){
-    const d={}; CANTEENS.forEach(c=>d[c.id]=0);
-    await setDoc(countersRef(),d);
-  }
+  if(V.hasSeenFirstSnapshot && V.orders.some(o=>o.state==='PLACED' && !prevIds.has(o.id))) playBeep();
+  V.hasSeenFirstSnapshot=true;
+  render();
 }
-
-function setConnBanner(state){
-  const el=document.getElementById('connBanner');
-  if(!el) return;
-  if(state==='live'){ el.style.display='none'; return; }
-  el.style.display='block';
-  el.className='connbanner '+state;
-  el.textContent = state==='unconfigured'
-    ? 'Firebase isn\'t connected yet — paste your project config near the top of the script to go live.'
-    : state==='error'
-    ? 'Could not reach Firestore. Check your config and that Firestore is enabled in test mode.'
-    : 'Connecting to Firestore…';
-}
-
-function startLiveSync(){
-  onSnapshot(ordersCol(),(snap)=>{
-    const prevIds=new Set(V.orders.filter(o=>o.state==='PLACED').map(o=>o.id));
-    V.orders=snap.docs.map(d=>({id:d.id,...d.data()}));
-    const newIncoming=V.orders.some(o=>o.state==='PLACED' && !prevIds.has(o.id));
-    if(newIncoming && V.hasSeenFirstSnapshot) playBeep();
-    V.hasSeenFirstSnapshot=true;
-    setConnBanner('live'); render();
-  },()=>setConnBanner('error'));
-
-  onSnapshot(stockRef(),(snap)=>{
-    if(snap.exists()) V.stock=snap.data();
-    setConnBanner('live'); render();
-  },()=>setConnBanner('error'));
-
-  onSnapshot(settingsRef(),(snap)=>{
-    if(snap.exists()){
-      const d=snap.data();
-      CANTEENS.forEach(c=>{
-        V.autoAccept[c.id]=!!d[c.id]?.autoAccept;
-        V.paused[c.id]=!!d[c.id]?.paused;
-      });
-    }
-    render();
-  },()=>setConnBanner('error'));
-}
-
 
 /* ============================================================
    STATE
@@ -399,28 +318,19 @@ function mmss(m){const t=Math.max(0,Math.round(m*60));return String(Math.floor(t
 function fmtAgo(ts){const s=Math.floor((Date.now()-ts)/1000);return s<60?s+' sec':Math.floor(s/60)+' min';}
 const tok=n=>'#'+String(n).padStart(3,'0');
 
-/* ============================================================
-   ACTIONS  — thin wrappers around Firestore writes.
-   The board redraws itself when the onSnapshot listener above
-   receives the change back — same mechanism for every device.
-   ============================================================ */
-function accept(o){
-  return updateDoc(doc(db,'orders',o.id),{state:'ACCEPTED',acceptedAt:Date.now(),eta:etaFor(o.canteen,o.lines)});
+async function change(path,body){
+  try { await post('vendor/'+path,body); }
+  catch (err) { alert(err.message); render(); }
+  await refresh();
 }
+function configure(key,enabled){ return change('stalls/'+V.vStall,{key,enabled}); }
+function accept(o){ return change('orders/'+o.id,{state:'ACCEPTED'}); }
 function reject(o,reason){
-  updateDoc(doc(db,'orders',o.id),{state:'REJECTED',reason});
-  if(reason==='Item ran out'){
-    const patch={}; o.lines.forEach(l=>patch[l.id]=false);
-    updateDoc(stockRef(),patch);
-  }
-  V.rejectingId=null; render();
+  V.rejectingId=null;
+  return change('orders/'+o.id,{state:'REJECTED',reason});
 }
-function markReady(o){
-  return updateDoc(doc(db,'orders',o.id),{state:'READY',readyAt:Date.now()});
-}
-function markDelivered(o){
-  return updateDoc(doc(db,'orders',o.id),{state:'DELIVERED',deliveredAt:Date.now()});
-}
+function markReady(o){ return change('orders/'+o.id,{state:'READY'}); }
+function markDelivered(o){ return change('orders/'+o.id,{state:'DELIVERED'}); }
 
 /* ============================================================
    RENDER
@@ -517,7 +427,7 @@ document.addEventListener('click',e=>{
   if(d.reason){ const o=findOrder(V.rejectingId); if(o) reject(o,d.reason); return; }
   if(d.ready){ const o=findOrder(d.ready); if(o) markReady(o); return; }
   if(d.deliver){ const o=findOrder(d.deliver); if(o) markDelivered(o); return; }
-  if(d.stock){ updateDoc(stockRef(),{[d.stock]:!V.stock[d.stock]}); return; }
+  if(d.stock){ configure(d.stock,!V.stock[d.stock]); return; }
   if(tgt.id==='langTog'){
     VLANG = VLANG==='en' ? 'hi' : 'en';
     localStorage.setItem('canteenLang', VLANG);
@@ -527,8 +437,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='stallSel'){ V.vStall=e.target.value; V.rejectingId=null; render(); }
-  if(e.target.id==='autoTog'){ updateDoc(settingsRef(),{[`${V.vStall}.autoAccept`]:e.target.checked}); }
-  if(e.target.id==='pauseTog'){ updateDoc(settingsRef(),{[`${V.vStall}.paused`]:e.target.checked}); }
+  if(e.target.id==='autoTog'){ configure('autoAccept',e.target.checked); }
+  if(e.target.id==='pauseTog'){ configure('paused',e.target.checked); }
 });
 
 /* ---------- live ticker: patches only the time text on each card ---------- */
@@ -553,12 +463,8 @@ render();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-if(CONFIG_IS_PLACEHOLDER){
-  setConnBanner('unconfigured');
-} else {
-  setConnBanner('connecting');
-  loadFirebase().then(ensureMetaDocs).then(startLiveSync).catch((err)=>{ console.error(err); setConnBanner('error'); });
-}
+const refresh = subscribe('vendor/state', applyState);
+
 </script>
 </body>
 </html>
