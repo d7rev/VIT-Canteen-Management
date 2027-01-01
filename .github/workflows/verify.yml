@@ -29,3 +29,14 @@ jobs:
           node-version: '22'
       - run: node scripts/check.mjs
       - run: mvn -B clean verify
+      - name: Exercise both portals with Chrome
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.56.1
+          java -jar target/canteen-1.0.0.jar > target/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for attempt in {1..60}; do
+            if curl -fs http://localhost:8080/api/menu > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/ordering.mjs || { tail -80 target/server.log; exit 1; }

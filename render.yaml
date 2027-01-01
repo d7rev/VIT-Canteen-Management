@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: vit-canteen
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/menu
+    envVars:
+      - key: JDBC_DATABASE_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: VENDOR_PASSWORD
+        generateValue: true
+      - key: SERVER_SERVLET_SESSION_COOKIE_SECURE
+        value: "true"
