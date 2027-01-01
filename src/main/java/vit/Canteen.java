@@ -59,7 +59,7 @@ public class Canteen {
         for (Line line : cart.lines()) {
             Item item = line == null ? null : items.get(line.id());
             if (item == null || !item.c().equals(cart.canteen()) ||
-                    line.q() <= 0 || !seen.add(line.id()))
+                    line.q() <= 0 || line.q() > 99 || !seen.add(line.id()))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cart line");
             total += (long) item.price() * line.q();
         }

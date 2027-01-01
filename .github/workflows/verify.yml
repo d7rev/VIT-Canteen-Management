@@ -5,6 +5,18 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: canteen
+          POSTGRES_DB: canteen
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U canteen" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_PASSWORD: ci-only
+      VENDOR_PASSWORD: test-only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
