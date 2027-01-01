@@ -4,6 +4,12 @@ Students at VIT Bhopal can pre-order from Mayuri, Bistro and AB Dakshin, choose 
 
 **Java 21 · Spring Boot · PostgreSQL · Spring Data JPA · Spring Security · WebSockets**
 
+## Live application
+
+[Customer portal](https://vit-canteen-d7rev.onrender.com/) · [Vendor sign-in](https://vit-canteen-d7rev.onrender.com/vendor)
+
+The service may take a minute to start after inactivity. Orders are saved in PostgreSQL. Please avoid placing test orders on the live site.
+
 ## Run locally
 
 Start with an empty PostgreSQL database owned by the application user. Use JDK 21, Maven 3.9+ and Node 22+ for the frontend checks. Set the following environment variables in your shell or IDE. Keep credentials out of source control.
